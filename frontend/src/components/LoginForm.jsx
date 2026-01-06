@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { validateCredentials, saveSession } from '../utils/auth'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../shared/hooks/useAuth'
+import { validateCredentials } from '../shared/utils/auth'
 
-function LoginForm({ onLogin }) {
+function LoginForm() {
+  const navigate = useNavigate()
+  const { login } = useAuth()
   // State to store what user types in the inputs
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,12 +36,12 @@ function LoginForm({ onLogin }) {
           portal: result.portal,
           loginTime: new Date().toISOString()
         }
-        saveSession(sessionData)
+        login(sessionData)
         console.log('Login successful!')
         console.log('Portal:', result.portal)
         
-        // Call the onLogin function with portal info
-        onLogin(result.portal)
+        // Navigate to the portal's dashboard
+        navigate(`/${result.portal}/dashboard`)
       } else {
         setError(result.message)
       }

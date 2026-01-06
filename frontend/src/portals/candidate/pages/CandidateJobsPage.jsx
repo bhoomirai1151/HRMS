@@ -1,6 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../shared/hooks/useAuth'
 
-function CandidateJobsPage({ onNavigate, onLogout }) {
+function CandidateJobsPage() {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const [searchQuery, setSearchQuery] = useState('')
   const [locationFilter, setLocationFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
@@ -106,7 +110,10 @@ function CandidateJobsPage({ onNavigate, onLogout }) {
           </div>
           <div className="flex items-center gap-4">
             <button
-              onClick={onLogout}
+              onClick={() => {
+                logout()
+                navigate('/candidate/login')
+              }}
               className="px-4 py-2 text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-2"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -194,7 +201,7 @@ function CandidateJobsPage({ onNavigate, onLogout }) {
               <div
                 key={job.id}
                 className="bg-white rounded-xl border border-neutral-200 shadow-sm p-6 hover:shadow-lg transition-shadow duration-200 cursor-pointer"
-                onClick={() => onNavigate('job-details', job.id)}
+                onClick={() => navigate(`/candidate/jobs/${job.id}`)}
               >
                 {/* Job Title */}
                 <h3 className="text-xl font-semibold text-neutral-900 mb-2">

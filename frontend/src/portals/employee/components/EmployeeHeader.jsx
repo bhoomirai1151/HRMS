@@ -1,4 +1,23 @@
-function EmployeeHeader({ pageTitle }) {
+import { useLocation } from 'react-router-dom'
+import { useAuth } from '../../../shared/hooks/useAuth'
+
+function EmployeeHeader() {
+  const location = useLocation()
+  const { user } = useAuth()
+  
+  const getPageTitle = () => {
+    const path = location.pathname.split('/').pop()
+    const titles = {
+      'dashboard': 'My Dashboard',
+      'profile': 'My Profile',
+      'leaves': 'Leaves',
+      'attendance': 'Attendance',
+      'documents': 'Documents'
+    }
+    return titles[path] || 'Dashboard'
+  }
+  
+  const pageTitle = getPageTitle()
   return (
     <header className="bg-white border-b border-neutral-100 px-8 py-4">
       <div className="flex items-center justify-between">

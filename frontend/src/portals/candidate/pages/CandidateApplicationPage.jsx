@@ -1,6 +1,11 @@
 import { useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../shared/hooks/useAuth'
 
-function CandidateApplicationPage({ jobTitle, onNavigate, onLogout }) {
+function CandidateApplicationPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -53,7 +58,7 @@ function CandidateApplicationPage({ jobTitle, onNavigate, onLogout }) {
     // Handle form submission logic here
     console.log('Form submitted:', formData, resumeFile)
     alert('Application submitted successfully!')
-    onNavigate('job-details')
+    navigate(`/candidate/jobs/${id}`)
   }
 
   return (
@@ -72,7 +77,10 @@ function CandidateApplicationPage({ jobTitle, onNavigate, onLogout }) {
             <span className="text-xl font-semibold text-neutral-800">Lumina Careers</span>
           </div>
           <button
-            onClick={onLogout}
+            onClick={() => {
+              logout()
+              navigate('/candidate/login')
+            }}
             className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-800 font-medium"
           >
             Employee Login
@@ -84,7 +92,7 @@ function CandidateApplicationPage({ jobTitle, onNavigate, onLogout }) {
       <div className="max-w-3xl mx-auto px-6 py-12">
         {/* Back Button */}
         <button
-          onClick={() => onNavigate('job-details')}
+          onClick={() => navigate(`/candidate/jobs/${id}`)}
           className="flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-8 transition-colors duration-200"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -96,7 +104,7 @@ function CandidateApplicationPage({ jobTitle, onNavigate, onLogout }) {
         {/* Form Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-neutral-900 mb-2">
-            Apply for {jobTitle || 'Senior Product Designer'}
+            Apply for Senior Product Designer
           </h1>
           <p className="text-neutral-600">
             Please complete the form below to submit your application.

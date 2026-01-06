@@ -1,5 +1,12 @@
-function CandidateJobDetailsPage({ jobId, onNavigate, onLogout }) {
-  // Sample job details (in real app, fetch based on jobId)
+import { useParams, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../shared/hooks/useAuth'
+
+function CandidateJobDetailsPage() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+  
+  // Sample job details (in real app, fetch based on id)
   const jobDetails = {
     id: 1,
     title: 'Senior Product Designer',
@@ -38,7 +45,10 @@ function CandidateJobDetailsPage({ jobId, onNavigate, onLogout }) {
             <span className="text-xl font-semibold text-neutral-800">Lumina Careers</span>
           </div>
           <button
-            onClick={onLogout}
+            onClick={() => {
+              logout()
+              navigate('/candidate/login')
+            }}
             className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-800 font-medium"
           >
             Employee Login
@@ -50,7 +60,7 @@ function CandidateJobDetailsPage({ jobId, onNavigate, onLogout }) {
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <button
-          onClick={() => onNavigate('jobs')}
+          onClick={() => navigate('/candidate/jobs')}
           className="flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-8 transition-colors duration-200"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -142,7 +152,7 @@ function CandidateJobDetailsPage({ jobId, onNavigate, onLogout }) {
               </p>
             </div>
             <button 
-              onClick={() => onNavigate('apply', jobId)}
+              onClick={() => navigate(`/candidate/apply/${id}`)}
               className="px-6 py-3 bg-neutral-900 text-white rounded-lg font-medium hover:bg-neutral-800 transition-colors duration-200 flex items-center gap-2"
             >
               Apply for this Position

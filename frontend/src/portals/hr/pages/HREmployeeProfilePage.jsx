@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import HRSidebar from '../../../components/HRSidebar'
-import Header from '../../../components/Header'
+import { useParams, useNavigate } from 'react-router-dom'
 
-function HREmployeeProfilePage({ onNavigate, employeeId, onLogout }) {
+function HREmployeeProfilePage() {
+  const { employeeId } = useParams()
+  const navigate = useNavigate()
   // State for active tab
   const [activeTab, setActiveTab] = useState('personal')
 
@@ -57,29 +58,18 @@ function HREmployeeProfilePage({ onNavigate, employeeId, onLogout }) {
   const employee = employeeData[employeeId] || employeeData[1]
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      {/* Sidebar */}
-      <HRSidebar currentPage="employees" onNavigate={onNavigate} onLogout={onLogout} />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <Header pageTitle="Employee Profile" />
-
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-8">
-          
-          {/* Back Button */}
-          <button 
-            onClick={() => onNavigate('employees')}
-            className="flex items-center gap-2 mb-6 text-primary hover:text-primary/80 font-medium transition-colors"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="19" y1="12" x2="5" y2="12"/>
-              <polyline points="12 19 5 12 12 5"/>
-            </svg>
-            Back to Employees
-          </button>
+    <div className="p-8">
+      {/* Back Button */}
+      <button 
+        onClick={() => navigate('/hr/employees')}
+        className="flex items-center gap-2 mb-6 text-primary hover:text-primary/80 font-medium transition-colors"
+      >
+        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to Employees
+      </button>
 
           {/* Profile Card */}
           <div className="bg-white rounded-lg border border-neutral-200 shadow-sm mb-6">
@@ -230,8 +220,6 @@ function HREmployeeProfilePage({ onNavigate, employeeId, onLogout }) {
               )}
             </div>
           </div>
-        </main>
-      </div>
     </div>
   )
 }

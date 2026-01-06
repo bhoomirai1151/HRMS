@@ -1,9 +1,7 @@
-import HRSidebar from '../../../components/HRSidebar'
-import Header from '../../../components/Header'
-import StatCard from '../../../components/StatCard'
-import LeaveRequestTable from '../../../components/LeaveRequestTable'
+import StatCard from '../components/StatCard'
+import LeaveRequestTable from '../components/LeaveRequestTable'
 
-function HRDashboardPage({ onNavigate, onLogout }) {
+function HRDashboardPage() {
   const stats = [
     {
       id: 1,
@@ -40,14 +38,8 @@ function HRDashboardPage({ onNavigate, onLogout }) {
   ]
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      <HRSidebar currentPage="dashboard" onNavigate={onNavigate} onLogout={onLogout} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header pageTitle="HR Dashboard" />
-
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="p-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {stats.map((stat) => (
               <StatCard
                 key={stat.id}
@@ -60,9 +52,7 @@ function HRDashboardPage({ onNavigate, onLogout }) {
             ))}
           </div>
 
-          <LeaveRequestTable />
-        </main>
-      </div>
+      <LeaveRequestTable />
     </div>
   )
 }

@@ -1,24 +1,12 @@
 import { useState } from 'react'
-import HRSidebar from '../../../components/HRSidebar'
-import Header from '../../../components/Header'
 import EmployeeTable from '../../../pages/EmployeeTable'
 
-function HREmployeesPage({ onNavigate, onLogout }) {
+function HREmployeesPage() {
   // State for search input
   const [searchQuery, setSearchQuery] = useState('')
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      {/* Sidebar */}
-      <HRSidebar currentPage="employees" onNavigate={onNavigate} onLogout={onLogout} />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <Header pageTitle="Employees" />
-
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-8">
+    <div className="p-8">
           {/* Search Bar and Add Button */}
           <div className="flex items-center justify-between mb-6">
             {/* Search Input */}
@@ -59,11 +47,9 @@ function HREmployeesPage({ onNavigate, onLogout }) {
               Add Employee
             </button>
           </div>
-          
-          {/* Employee Table */}
-          <EmployeeTable searchQuery={searchQuery} onNavigate={onNavigate} />
-        </main>
-      </div>
+      
+      {/* Employee Table */}
+      <EmployeeTable searchQuery={searchQuery} />
     </div>
   )
 }

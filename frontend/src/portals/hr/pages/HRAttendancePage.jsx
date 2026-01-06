@@ -1,25 +1,13 @@
 import { useState } from 'react'
-import HRSidebar from '../../../components/HRSidebar'
-import Header from '../../../components/Header'
-import AttendanceTable from '../../../components/AttendanceTable'
+import AttendanceTable from '../components/AttendanceTable'
 
-function HRAttendancePage({ onNavigate, onLogout }) {
+function HRAttendancePage() {
   // State for date picker and search
   const [selectedDate, setSelectedDate] = useState('Oct 24, 2023')
   const [searchQuery, setSearchQuery] = useState('')
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      {/* Sidebar */}
-      <HRSidebar currentPage="attendance" onNavigate={onNavigate} onLogout={onLogout} />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <Header pageTitle="Attendance Management" />
-
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-8">
+    <div className="p-8">
           
           {/* Controls Bar */}
           <div className="flex items-center justify-between mb-6">
@@ -90,10 +78,8 @@ function HRAttendancePage({ onNavigate, onLogout }) {
             </button>
           </div>
 
-          {/* Attendance Table */}
-          <AttendanceTable searchQuery={searchQuery} />
-        </main>
-      </div>
+      {/* Attendance Table */}
+      <AttendanceTable searchQuery={searchQuery} />
     </div>
   )
 }

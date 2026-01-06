@@ -1,9 +1,11 @@
 import Logo from '../../../components/Logo'
+import LoginForm from '../../../components/LoginForm'
+import AuthLayout from '../../../shared/layouts/AuthLayout'
 
 function CandidateLoginPage() {
   return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-8">
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-10 w-full max-w-md">
+    <AuthLayout>
+      <div className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-10 w-full">
         <Logo />
         
         <h1 className="text-2xl font-semibold text-neutral-800 text-center mb-2">
@@ -19,19 +21,15 @@ function CandidateLoginPage() {
           🔐 <strong>Demo Password:</strong> Candidate@123456
         </p>
 
-        <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-6">
-          <p className="text-sm text-purple-900">
-            Welcome to the Candidate Portal! Track your application status and interview schedules.
-          </p>
-        </div>
+        <LoginForm />
 
-        <div className="text-center pt-6 border-t border-neutral-100">
+        <div className="text-center pt-6 border-t border-neutral-100 mt-6">
           <p className="text-xs text-neutral-400">
             © 2024 Lumina Enterprise Systems
           </p>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   )
 }
 

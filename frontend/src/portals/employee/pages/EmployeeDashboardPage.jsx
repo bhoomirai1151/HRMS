@@ -1,33 +1,10 @@
-import { useState } from 'react'
-import EmployeeSidebar from '../components/EmployeeSidebar'
-import EmployeeHeader from '../components/EmployeeHeader'
+import { useNavigate } from 'react-router-dom'
 import QuickActionCard from '../components/QuickActionCard'
 import LeaveBalanceCard from '../components/LeaveBalanceCard'
 import RecentAttendanceCard from '../components/RecentAttendanceCard'
-import EmployeeLeavesPage from './EmployeeLeavesPage'
-import EmployeeAttendancePage from './EmployeeAttendancePage'
-import EmployeeDocumentsPage from './EmployeeDocumentsPage'
 
-function EmployeeDashboardPage({ onLogout }) {
-  const [currentPage, setCurrentPage] = useState('dashboard')
-
-  // Handle navigation
-  const handleNavigate = (page) => {
-    setCurrentPage(page)
-  }
-
-  // Render the appropriate page based on currentPage state
-  if (currentPage === 'leaves') {
-    return <EmployeeLeavesPage onNavigate={handleNavigate} onLogout={onLogout} />
-  }
-
-  if (currentPage === 'attendance') {
-    return <EmployeeAttendancePage onNavigate={handleNavigate} onLogout={onLogout} />
-  }
-
-  if (currentPage === 'documents') {
-    return <EmployeeDocumentsPage onNavigate={handleNavigate} onLogout={onLogout} />
-  }
+function EmployeeDashboardPage() {
+  const navigate = useNavigate()
 
   // Quick actions data
   const quickActions = [
@@ -89,81 +66,67 @@ function EmployeeDashboardPage({ onLogout }) {
   ]
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      {/* Sidebar */}
-      <EmployeeSidebar currentPage={currentPage} onNavigate={handleNavigate} onLogout={onLogout} />
+    <div className="p-8">
+      {/* Greeting Section */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-semibold text-neutral-800 mb-2">Good Morning, Sarah</h2>
+        <p className="text-neutral-500">Here's what's happening with you today.</p>
+      </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <EmployeeHeader pageTitle="Self Service" />
+      {/* Quick Actions Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {quickActions.map((action) => (
+          <QuickActionCard
+            key={action.id}
+            title={action.title}
+            subtitle={action.subtitle}
+            iconType={action.iconType}
+            bgColor={action.bgColor}
+            textColor={action.textColor}
+            onClick={() => {
+              if (action.id === 1) navigate('/employee/leaves')
+              else if (action.id === 2) navigate('/employee/attendance')
+              else if (action.id === 3) navigate('/employee/documents')
+            }}
+          />
+        ))}
+      </div>
 
-        {/* Main Content */}
-        <main className="flex-1 overflow-y-auto p-8">
-          
-          {/* Greeting Section */}
-          <div className="mb-8">
-            <h2 className="text-2xl font-semibold text-neutral-800 mb-2">Good Morning, Sarah</h2>
-            <p className="text-neutral-500">Here's what's happening with you today.</p>
+      {/* Two Column Layout for Leave Balance and Recent Attendance */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Left Column: Leave Balance */}
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-neutral-800">Leave Balance</h3>
+            <button className="text-sm text-blue-500 hover:text-blue-600">View Details</button>
           </div>
 
-          {/* Quick Actions Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            {quickActions.map((action) => (
-              <QuickActionCard
-                key={action.id}
-                title={action.title}
-                subtitle={action.subtitle}
-                iconType={action.iconType}
-                bgColor={action.bgColor}
-                textColor={action.textColor}
-                onClick={() => {
-                  if (action.id === 1) handleNavigate('leaves')
-                  else if (action.id === 2) handleNavigate('attendance')
-                  else if (action.id === 3) handleNavigate('documents')
-                }}
+          <div className="space-y-4">
+            {leaveBalances.map((leave) => (
+              <LeaveBalanceCard
+                key={leave.id}
+                leaveType={leave.leaveType}
+                available={leave.available}
+                total={leave.total}
+                iconType={leave.iconType}
+                iconBg={leave.iconBg}
+                iconColor={leave.iconColor}
               />
             ))}
           </div>
+        </div>
 
-          {/* Two Column Layout for Leave Balance and Recent Attendance */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            
-            {/* Left Column: Leave Balance */}
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-neutral-800">Leave Balance</h3>
-                <button className="text-sm text-blue-500 hover:text-blue-600">View Details</button>
-              </div>
-
-              <div className="space-y-4">
-                {leaveBalances.map((leave) => (
-                  <LeaveBalanceCard
-                    key={leave.id}
-                    leaveType={leave.leaveType}
-                    available={leave.available}
-                    total={leave.total}
-                    iconType={leave.iconType}
-                    iconBg={leave.iconBg}
-                    iconColor={leave.iconColor}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Right Column: Recent Attendance */}
-            <div>
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-neutral-800">Recent Attendance</h3>
-                <button className="text-sm text-blue-500 hover:text-blue-600">View Logs</button>
-              </div>
-
-              <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
-                <RecentAttendanceCard />
-              </div>
-            </div>
+        {/* Right Column: Recent Attendance */}
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-neutral-800">Recent Attendance</h3>
+            <button className="text-sm text-blue-500 hover:text-blue-600">View Logs</button>
           </div>
-        </main>
+
+          <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
+            <RecentAttendanceCard />
+          </div>
+        </div>
       </div>
     </div>
   )

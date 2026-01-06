@@ -1,32 +1,11 @@
 import { useState } from 'react'
-import HRSidebar from '../../../components/HRSidebar'
-import LeaveRequestsTable from '../../../components/LeaveRequestsTable'
+import LeaveRequestsTable from '../components/LeaveRequestsTable'
 
-function HRLeaveManagementPage({ onNavigate, onLogout }) {
+function HRLeaveManagementPage() {
   const [showApplyModal, setShowApplyModal] = useState(false)
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      <HRSidebar currentPage="leave" onNavigate={onNavigate} onLogout={onLogout} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header with user info */}
-        <header className="bg-white border-b border-neutral-200 px-8 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-semibold text-neutral-800">Leave Management</h1>
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-sm font-medium text-neutral-800">Sarah Jenning</p>
-                <p className="text-xs text-neutral-500">HR Manager</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
-                <span className="text-sm font-medium text-orange-600">SJ</span>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <main className="flex-1 overflow-y-auto p-8">
+    <div className="p-8">
           {/* Leave Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {/* Casual Leave */}
@@ -110,10 +89,8 @@ function HRLeaveManagementPage({ onNavigate, onLogout }) {
               </button>
             </div>
 
-            {/* Table */}
-            <LeaveRequestsTable />
-          </div>
-        </main>
+        {/* Table */}
+        <LeaveRequestsTable />
       </div>
     </div>
   )

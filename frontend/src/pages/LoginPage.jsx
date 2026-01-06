@@ -1,13 +1,12 @@
 import Logo from '../components/Logo'
 import LoginForm from '../components/LoginForm'
+import AuthLayout from '../shared/layouts/AuthLayout'
 
-function LoginPage({ onLogin }) {
+function LoginPage() {
   return (
-    // Full screen container with light gray background
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-8">
-      
+    <AuthLayout>
       {/* White card container */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-10 w-full max-w-md">
+      <div className="bg-white rounded-2xl shadow-sm border border-neutral-100 p-10 w-full">
         
         {/* Logo component */}
         <Logo />
@@ -22,8 +21,8 @@ function LoginPage({ onLogin }) {
           Sign in to your employee portal
         </p>
         
-        {/* Login form component - pass onLogin function */}
-        <LoginForm onLogin={onLogin} />
+        {/* Login form component */}
+        <LoginForm />
         
         {/* Footer text */}
         <div className="mt-8 pt-6 border-t border-neutral-100">
@@ -32,7 +31,7 @@ function LoginPage({ onLogin }) {
           </p>
         </div>
       </div>
-    </div>
+    </AuthLayout>
   )
 }
 
