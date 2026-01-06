@@ -1,0 +1,41 @@
+"""
+config.py - Configuration Management
+
+Centralized configuration using Pydantic Settings.
+Loads environment variables from .env file.
+"""
+
+from pydantic_settings import BaseSettings
+from typing import List
+
+
+class Settings(BaseSettings):
+    """Application settings from environment variables."""
+    
+    # Database
+    mongodb_url: str
+    
+    # JWT
+    jwt_secret_key: str
+    jwt_refresh_secret: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
+    
+    # Gemini AI
+    gemini_api_key: str = ""
+    
+    # CORS
+    cors_origins: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+    
+    # App
+    app_name: str = "HRMS Backend API"
+    app_version: str = "1.0.0"
+    debug: bool = False
+    
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+
+
+settings = Settings()
