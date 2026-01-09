@@ -28,13 +28,15 @@ function HRHeader() {
         <div className="flex items-center gap-3">
           {/* User Info */}
           <div className="text-right">
-            <p className="text-sm font-medium text-neutral-800">Sarah Jenning</p>
-            <p className="text-xs text-neutral-400">HR Manager</p>
+            <p className="text-sm font-medium text-neutral-800">{user?.full_name || 'User'}</p>
+            <p className="text-xs text-neutral-400">{user?.role === 'hr' ? 'HR Manager' : 'Employee'}</p>
           </div>
 
           {/* User Avatar */}
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-orange-400 flex items-center justify-center">
-            <span className="text-white font-medium text-sm">SJ</span>
+            <span className="text-white font-medium text-sm">
+              {user?.full_name ? user.full_name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'U'}
+            </span>
           </div>
         </div>
       </div>

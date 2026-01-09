@@ -90,7 +90,7 @@ function Sidebar({ currentPage, onNavigate }) {
             </svg>
           </div>
           {/* Logo text */}
-          <span className="text-lg font-semibold text-white">Lumina HR</span>
+          <span className="text-lg font-semibold text-white">BHOOMI'S HRMS</span>
         </div>
       </div>
 

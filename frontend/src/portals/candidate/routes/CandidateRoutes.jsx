@@ -4,6 +4,8 @@ import CandidateDashboardPage from '../pages/CandidateDashboardPage'
 import CandidateJobsPage from '../pages/CandidateJobsPage'
 import CandidateJobDetailsPage from '../pages/CandidateJobDetailsPage'
 import CandidateApplicationPage from '../pages/CandidateApplicationPage'
+import CandidateProfilePage from '../pages/CandidateProfilePage'
+import CandidateApplicationsPage from '../pages/CandidateApplicationsPage'
 
 function CandidateRoutes() {
   return (
@@ -14,6 +16,8 @@ function CandidateRoutes() {
         <Route path="jobs" element={<CandidateJobsPage />} />
         <Route path="jobs/:id" element={<CandidateJobDetailsPage />} />
         <Route path="apply/:id" element={<CandidateApplicationPage />} />
+        <Route path="profile" element={<CandidateProfilePage />} />
+        <Route path="applications" element={<CandidateApplicationsPage />} />
       </Route>
     </Routes>
   )

@@ -3,19 +3,19 @@
 // Portal credentials database
 export const portalCredentials = {
   hr: {
-    email: 'hr@luminahrms.com',
+    email: 'hr@bhoomishrms.com',
     password: 'HR@123456',
     role: 'HR',
     portal: 'hr'
   },
   employee: {
-    email: 'employee@luminahrms.com',
+    email: 'employee@bhoomishrms.com',
     password: 'Employee@123456',
     role: 'Employee',
     portal: 'employee'
   },
   candidate: {
-    email: 'candidate@luminahrms.com',
+    email: 'candidate@bhoomishrms.com',
     password: 'Candidate@123456',
     role: 'Candidate',
     portal: 'candidate'

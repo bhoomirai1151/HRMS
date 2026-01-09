@@ -3,6 +3,7 @@ import ProtectedRoute from './shared/components/ProtectedRoute'
 
 // Login Pages
 import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
 import EmployeeLoginPage from './portals/employee/pages/EmployeeLoginPage'
 import CandidateLoginPage from './portals/candidate/pages/CandidateLoginPage'
 
@@ -18,6 +19,7 @@ function App() {
         {/* Public Routes */}
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
         
         {/* HR Portal - Login page is within HR routes */}
         <Route 

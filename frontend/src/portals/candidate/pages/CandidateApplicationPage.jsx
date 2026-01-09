@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useOutletContext, useParams } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
+import { candidateService } from '../../../services/candidateService'
 
 function CandidateApplicationPage() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { onNavigate, onLogout } = useOutletContext()
+  const { id: jobId } = useParams()
+  const { user } = useAuth()
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -17,6 +18,8 @@ function CandidateApplicationPage() {
 
   const [resumeFile, setResumeFile] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState(null)
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -53,46 +56,53 @@ function CandidateApplicationPage() {
     }
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // Handle form submission logic here
-    console.log('Form submitted:', formData, resumeFile)
-    alert('Application submitted successfully!')
-    navigate(`/candidate/jobs/${id}`)
+    
+    if (!user?._id) {
+      setError('You must be logged in to apply')
+      return
+    }
+    
+    if (!resumeFile) {
+      setError('Please upload your resume')
+      return
+    }
+    
+    try {
+      setIsSubmitting(true)
+      setError(null)
+      
+      // For now, we'll use a placeholder resume URL since file upload requires additional setup
+      // In production, you would upload the file to a storage service first
+      const applicationData = {
+        candidate_id: user._id,
+        job_id: jobId,
+        resume_url: `resume_${user._id}_${jobId}.pdf`, // Placeholder
+        cover_letter: formData.coverLetter || ''
+      }
+      
+      const response = await candidateService.applyForJob(applicationData)
+      
+      if (response.success) {
+        alert('Application submitted successfully! You can view it in the Applications page.')
+        onNavigate('dashboard')
+      }
+    } catch (error) {
+      console.error('Failed to submit application:', error)
+      setError(error.message || 'Failed to submit application. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      {/* Header */}
-      <header className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                <path d="M2 17l10 5 10-5"/>
-                <path d="M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            <span className="text-xl font-semibold text-neutral-800">Lumina Careers</span>
-          </div>
-          <button
-            onClick={() => {
-              logout()
-              navigate('/candidate/login')
-            }}
-            className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-800 font-medium"
-          >
-            Employee Login
-          </button>
-        </div>
-      </header>
-
+    <div className="bg-neutral-50">
       {/* Content */}
       <div className="max-w-3xl mx-auto px-6 py-12">
         {/* Back Button */}
         <button
-          onClick={() => navigate(`/candidate/jobs/${id}`)}
+          onClick={() => onNavigate('jobs', jobId)}
           className="flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-8 transition-colors duration-200"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -113,6 +123,13 @@ function CandidateApplicationPage() {
 
         {/* Application Form */}
         <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-neutral-200 shadow-sm p-8">
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-800 text-sm">{error}</p>
+            </div>
+          )}
+          
           {/* Name Fields */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
@@ -280,9 +297,10 @@ function CandidateApplicationPage() {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full py-4 bg-neutral-900 text-white rounded-lg font-semibold hover:bg-neutral-800 transition-colors duration-200 flex items-center justify-center gap-2"
+            disabled={isSubmitting}
+            className="w-full py-4 bg-neutral-900 text-white rounded-lg font-semibold hover:bg-neutral-800 transition-colors duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Submit Application
+            {isSubmitting ? 'Submitting...' : 'Submit Application'}
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
               <polyline points="22 4 12 14.01 9 11.01"/>

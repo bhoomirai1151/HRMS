@@ -1,62 +1,82 @@
+import { useState, useEffect } from 'react'
+import { hrService } from '../../../services/hrService'
+
 function LeaveRequestsTable() {
-  // Sample leave requests data
-  const leaveRequests = [
-    {
-      id: 1,
-      name: 'David Miller',
-      department: 'Design Team',
-      leaveType: 'Sick Leave',
-      dates: 'Oct 25 - Oct 26',
-      duration: '2 Days',
-      status: 'Pending',
-      avatar: 'DM',
-      avatarColor: 'bg-orange-500'
-    },
-    {
-      id: 2,
-      name: 'Michael Chen',
-      department: 'Engineering',
-      leaveType: 'Casual Leave',
-      dates: 'Nov 02',
-      duration: '1 Day',
-      status: 'Pending',
-      avatar: 'MC',
-      avatarColor: 'bg-blue-500'
-    },
-    {
-      id: 3,
-      name: 'Jessica Wright',
-      department: 'Marketing',
-      leaveType: 'Earned Leave',
-      dates: 'Nov 10 - Nov 14',
-      duration: '5 Days',
-      status: 'Approved',
-      avatar: 'JW',
-      avatarColor: 'bg-pink-500'
-    },
-    {
-      id: 4,
-      name: 'Emily Davis',
-      department: 'HR Dept',
-      leaveType: 'Unpaid Leave',
-      dates: 'Oct 12',
-      duration: '1 Day',
-      status: 'Rejected',
-      avatar: 'ED',
-      avatarColor: 'bg-purple-500'
-    },
-    {
-      id: 5,
-      name: 'Robert Fox',
-      department: 'Sales',
-      leaveType: 'Sick Leave',
-      dates: 'Dec 01 - Dec 03',
-      duration: '3 Days',
-      status: 'Pending',
-      avatar: 'RF',
-      avatarColor: 'bg-red-500'
-    },
-  ]
+  const [leaveRequests, setLeaveRequests] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLeaveRequests()
+  }, [])
+
+  const fetchLeaveRequests = async () => {
+    try {
+      setIsLoading(true)
+      const response = await hrService.getLeaveRequests()
+      if (response.success) {
+        // Transform backend data to match UI format
+        const transformed = response.data.leave_requests.map(leave => ({
+          id: leave._id,
+          name: leave.employee?.full_name || 'Unknown',
+          department: leave.employee?.department || 'N/A',
+          leaveType: leave.leave_type || 'Leave',
+          dates: `${new Date(leave.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${new Date(leave.end_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`,
+          duration: `${leave.days || 1} Day${leave.days > 1 ? 's' : ''}`,
+          status: leave.status.charAt(0).toUpperCase() + leave.status.slice(1),
+          avatar: leave.employee?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U',
+          avatarColor: getRandomColor()
+        }))
+        setLeaveRequests(transformed)
+      }
+    } catch (error) {
+      console.error('Failed to fetch leave requests:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const getRandomColor = () => {
+    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-green-500', 'bg-red-500', 'bg-pink-500']
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  const handleApprove = async (leaveId) => {
+    try {
+      const response = await hrService.updateLeaveRequest(leaveId, 'approved')
+      if (response.success) {
+        fetchLeaveRequests() // Refresh the list
+      }
+    } catch (error) {
+      console.error('Failed to approve leave:', error)
+    }
+  }
+
+  const handleReject = async (leaveId) => {
+    try {
+      const response = await hrService.updateLeaveRequest(leaveId, 'rejected')
+      if (response.success) {
+        fetchLeaveRequests() // Refresh the list
+      }
+    } catch (error) {
+      console.error('Failed to reject leave:', error)
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="p-6 text-center text-neutral-400">
+        Loading leave requests...
+      </div>
+    )
+  }
+
+  if (leaveRequests.length === 0) {
+    return (
+      <div className="p-6 text-center text-neutral-400">
+        No leave requests found.
+      </div>
+    )
+  }
 
   // Function to get status badge styling
   const getStatusStyle = (status) => {
@@ -73,11 +93,30 @@ function LeaveRequestsTable() {
   }
 
   // Function to render action buttons based on status
-  const renderActionButtons = (status) => {
+  const renderActionButtons = (status, leaveId) => {
     if (status === 'Pending') {
       return (
         <div className="flex items-center gap-2">
           {/* Approve Button */}
+          <button
+            onClick={() => handleApprove(leaveId)}
+            className="flex items-center justify-center w-8 h-8 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+            title="Approve"
+          >
+            <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </button>
+          {/* Reject Button */}
+          <button
+            onClick={() => handleReject(leaveId)}
+            className="flex items-center justify-center w-8 h-8 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+            title="Reject"
+          >
+            <svg className="w-4 h-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
           <button className="w-8 h-8 flex items-center justify-center bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
             <svg className="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="20 6 9 17 4 12"/>
@@ -180,7 +219,7 @@ function LeaveRequestsTable() {
 
                 {/* Actions Column */}
                 <td className="py-4 px-6">
-                  {renderActionButtons(request.status)}
+                  {renderActionButtons(request.status, request.id)}
                 </td>
               </tr>
             ))}

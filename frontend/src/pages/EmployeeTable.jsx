@@ -1,61 +1,68 @@
+import { useState, useEffect } from 'react'
+import { hrService } from '../services/hrService'
+
 function EmployeeTable({ onNavigate }) {
-  // Sample employee data
-  const employees = [
-    {
-      id: 1,
-      name: 'Michael Chen',
-      email: 'michael.c@lumina.co',
-      department: 'Engineering',
-      role: 'Senior Developer',
-      status: 'Active',
-      avatar: 'MC',
-      avatarColor: 'bg-blue-500'
-    },
-    {
-      id: 2,
-      name: 'Emily Davis',
-      email: 'emily.d@lumina.co',
-      department: 'Design',
-      role: 'Product Designer',
-      status: 'On Leave',
-      avatar: 'ED',
-      avatarColor: 'bg-purple-500'
-    },
-    {
-      id: 3,
-      name: 'James Wilson',
-      email: 'james.w@lumina.co',
-      department: 'Marketing',
-      role: 'Marketing Lead',
-      status: 'Active',
-      avatar: 'JW',
-      avatarColor: 'bg-orange-500'
-    },
-    {
-      id: 4,
-      name: 'Sarah Miller',
-      email: 'sarah.m@lumina.co',
-      department: 'Human Resources',
-      role: 'Recruiter',
-      status: 'Active',
-      avatar: 'SM',
-      avatarColor: 'bg-green-500'
-    },
-    {
-      id: 5,
-      name: 'Robert Fox',
-      email: 'robert.f@lumina.co',
-      department: 'Engineering',
-      role: 'QA Engineer',
-      status: 'Inactive',
-      avatar: 'RF',
-      avatarColor: 'bg-red-500'
-    },
-  ]
+  const [employees, setEmployees] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  // Fetch employees from backend
+  useEffect(() => {
+    const fetchEmployees = async () => {
+      try {
+        setIsLoading(true)
+        const response = await hrService.getEmployees()
+        if (response.success) {
+          // Transform backend data to match UI format
+          const transformedEmployees = response.data.employees.map(emp => ({
+            id: emp._id,
+            name: emp.full_name,
+            email: emp.email,
+            department: emp.department,
+            role: emp.position,
+            status: 'Active',
+            avatar: emp.full_name.split(' ').map(n => n[0]).join('').toUpperCase(),
+            avatarColor: getRandomColor()
+          }))
+          setEmployees(transformedEmployees)
+        }
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchEmployees()
+  }, [])
+
+  // Helper function for avatar colors
+  const getRandomColor = () => {
+    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-green-500', 'bg-red-500', 'bg-indigo-500']
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
 
   // Function to handle employee name click
   const handleEmployeeClick = (employeeId) => {
     onNavigate('employee-profile', employeeId)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-8">
+        <div className="flex justify-center items-center">
+          <div className="text-neutral-400">Loading employees...</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-8">
+        <div className="text-red-500">Error: {error}</div>
+      </div>
+    )
   }
 
   return (

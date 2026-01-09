@@ -1,73 +1,71 @@
+import { useState, useEffect } from 'react'
+import { hrService } from '../../../services/hrService'
+
 function AttendanceTable() {
-  // Sample attendance data
-  const attendanceRecords = [
-    {
-      id: 1,
-      name: 'Michael Chen',
-      department: 'Engineering',
-      date: 'Oct 24, 2023',
-      checkIn: '08:55 AM',
-      checkOut: '05:02 PM',
-      status: 'Present',
-      avatar: 'MC',
-      avatarColor: 'bg-blue-500'
-    },
-    {
-      id: 2,
-      name: 'Jessica Wright',
-      department: 'Marketing',
-      date: 'Oct 24, 2023',
-      checkIn: '09:12 AM',
-      checkOut: '--',
-      status: 'Late',
-      avatar: 'JW',
-      avatarColor: 'bg-pink-500'
-    },
-    {
-      id: 3,
-      name: 'David Miller',
-      department: 'Design',
-      date: 'Oct 24, 2023',
-      checkIn: '--',
-      checkOut: '--',
-      status: 'Absent',
-      avatar: 'DM',
-      avatarColor: 'bg-orange-500'
-    },
-    {
-      id: 4,
-      name: 'Emily Davis',
-      department: 'HR',
-      date: 'Oct 24, 2023',
-      checkIn: '08:45 AM',
-      checkOut: '01:00 PM',
-      status: 'Half Day',
-      avatar: 'ED',
-      avatarColor: 'bg-purple-500'
-    },
-    {
-      id: 5,
-      name: 'Robert Fox',
-      department: 'Sales',
-      date: 'Oct 24, 2023',
-      checkIn: '08:58 AM',
-      checkOut: '05:15 PM',
-      status: 'Present',
-      avatar: 'RF',
-      avatarColor: 'bg-red-500'
-    },
-    {
-      id: 6,
-      name: 'James Wilson',
-      department: 'Engineering',
-      date: 'Oct 24, 2023',
-      checkIn: '09:05 AM',
-      checkOut: '05:30 PM',
-      status: 'Present',
-      avatar: 'JW',
-      avatarColor: 'bg-green-500'
-    },
-  ]
+  const [attendanceRecords, setAttendanceRecords] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    fetchAttendance()
+  }, [])
+
+  const fetchAttendance = async () => {
+    try {
+      setIsLoading(true)
+      // Fetch real attendance data from database
+      const response = await hrService.getAttendance()
+      if (response.success) {
+        // Transform backend data to UI format
+        const transformed = response.data.attendance.map((att) => {
+          const checkIn = att.check_in ? new Date(att.check_in).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '--'
+          const checkOut = att.check_out ? new Date(att.check_out).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '--'
+          const date = new Date(att.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+          const empName = att.employee?.full_name || 'Unknown'
+          
+          return {
+            id: att._id,
+            name: empName,
+            department: att.employee?.department || 'N/A',
+            date: date,
+            checkIn: checkIn,
+            checkOut: checkOut,
+            status: att.status === 'present' ? 'Present' : 
+                   att.status === 'late' ? 'Late' : 
+                   att.status === 'absent' ? 'Absent' : 
+                   att.status === 'half_day' ? 'Half Day' : att.status,
+            avatar: empName.split(' ').map(n => n[0]).join('').toUpperCase(),
+            avatarColor: getRandomColor()
+          }
+        })
+        setAttendanceRecords(transformed)
+      }
+    } catch (error) {
+      console.error('Failed to fetch attendance:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const getRandomColor = () => {
+    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-green-500', 'bg-red-500', 'bg-pink-500']
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-8">
+        <div className="text-center text-neutral-400">Loading attendance records...</div>
+      </div>
+    )
+  }
+
+  if (attendanceRecords.length === 0) {
+    return (
+      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-8">
+        <div className="text-center text-neutral-400">No attendance records found.</div>
+      </div>
+    )
+  }
 
   // Function to get status badge styling
   const getStatusStyle = (status) => {

@@ -25,7 +25,7 @@ function HRLoginPage() {
 
         <div className="text-center pt-6 border-t border-neutral-100 mt-6">
           <p className="text-xs text-neutral-400">
-            © 2024 Lumina Enterprise Systems
+            © 2024 BHOOMI'S HRMS
           </p>
         </div>
       </div>

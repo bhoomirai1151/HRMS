@@ -1,12 +1,9 @@
-import { useParams, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../../shared/hooks/useAuth'
+import { useOutletContext, useParams } from 'react-router-dom'
 
 function CandidateJobDetailsPage() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const { logout } = useAuth()
-  
-  // Sample job details (in real app, fetch based on id)
+  const { onNavigate, onLogout } = useOutletContext()
+  const { id: jobId } = useParams()
+  // Sample job details (in real app, fetch based on jobId)
   const jobDetails = {
     id: 1,
     title: 'Senior Product Designer',
@@ -30,37 +27,12 @@ function CandidateJobDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50">
-      {/* Header */}
-      <header className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                <path d="M2 17l10 5 10-5"/>
-                <path d="M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            <span className="text-xl font-semibold text-neutral-800">Lumina Careers</span>
-          </div>
-          <button
-            onClick={() => {
-              logout()
-              navigate('/candidate/login')
-            }}
-            className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-800 font-medium"
-          >
-            Employee Login
-          </button>
-        </div>
-      </header>
-
+    <div className="bg-neutral-50">
       {/* Content */}
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Back Button */}
         <button
-          onClick={() => navigate('/candidate/jobs')}
+          onClick={() => onNavigate('jobs')}
           className="flex items-center gap-2 text-neutral-600 hover:text-neutral-900 mb-8 transition-colors duration-200"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -152,7 +124,7 @@ function CandidateJobDetailsPage() {
               </p>
             </div>
             <button 
-              onClick={() => navigate(`/candidate/apply/${id}`)}
+              onClick={() => onNavigate('apply', jobId)}
               className="px-6 py-3 bg-neutral-900 text-white rounded-lg font-medium hover:bg-neutral-800 transition-colors duration-200 flex items-center gap-2"
             >
               Apply for this Position

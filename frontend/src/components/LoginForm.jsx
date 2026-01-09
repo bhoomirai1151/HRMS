@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../shared/hooks/useAuth'
-import { validateCredentials } from '../shared/utils/auth'
+import { authService } from '../services/authService'
 
 function LoginForm() {
   const navigate = useNavigate()
@@ -13,7 +13,7 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
 
   // Function that runs when user clicks "Sign In" button
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault() // Prevents page from refreshing
     setError('')
     
@@ -25,28 +25,57 @@ function LoginForm() {
 
     setIsLoading(true)
     
-    // Simulate API call with slight delay
-    setTimeout(() => {
-      const result = validateCredentials(email, password)
+    try {
+      // Call backend API
+      const response = await authService.login({ email, password })
       
-      if (result.isValid) {
-        const sessionData = {
-          email: email,
-          role: result.role,
-          portal: result.portal,
-          loginTime: new Date().toISOString()
-        }
-        login(sessionData)
-        console.log('Login successful!')
-        console.log('Portal:', result.portal)
-        
-        // Navigate to the portal's dashboard
-        navigate(`/${result.portal}/dashboard`)
-      } else {
-        setError(result.message)
+      // Check if response has data
+      if (!response || !response.data) {
+        throw new Error('Invalid response from server')
       }
+      
+      const { access_token, refresh_token, user } = response.data
+      
+      // Store tokens
+      localStorage.setItem('access_token', access_token)
+      localStorage.setItem('refresh_token', refresh_token)
+      
+      // Get user info from response
+      if (!user || !user.role) {
+        throw new Error('Invalid user data received')
+      }
+      
+      const role = user.role
+      
+      // Determine portal based on role
+      const portalMap = {
+        'hr': 'hr',
+        'employee': 'employee',
+        'candidate': 'candidate'
+      }
+      const portal = portalMap[role] || 'employee'
+      
+      const sessionData = {
+        _id: user._id,
+        email: user.email,
+        full_name: user.full_name,
+        role: user.role,
+        portal: portal,
+        loginTime: new Date().toISOString()
+      }
+      
+      login(sessionData)
+      console.log('Login successful!')
+      console.log('Portal:', portal)
+      
+      // Navigate to the portal (will redirect to appropriate default page)
+      navigate(`/${portal}`)
+    } catch (err) {
+      console.error('Login error:', err)
+      setError(err.message || 'Invalid email or password')
+    } finally {
       setIsLoading(false)
-    }, 500)
+    }
   }
 
   return (
@@ -121,14 +150,21 @@ function LoginForm() {
         <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
           <p className="text-xs font-semibold text-blue-900 mb-2">📝 Demo Credentials:</p>
           <div className="text-xs text-blue-800 space-y-1">
-            <p><strong>HR Portal:</strong> hr@luminahrms.com / HR@123456</p>
-            <p><strong>Employee Portal:</strong> employee@luminahrms.com / Employee@123456</p>
-            <p><strong>Candidate Portal:</strong> candidate@luminahrms.com / Candidate@123456</p>
+            <p><strong>HR Portal:</strong> hr@bhoomishrms.com / HR@123456</p>
+            <p><strong>Employee Portal:</strong> employee@bhoomishrms.com / Employee@123456</p>
+            <p><strong>Candidate Portal:</strong> candidate@bhoomishrms.com / Candidate@123456</p>
           </div>
         </div>
 
         {/* Footer Links */}
         <div className="flex items-center justify-center gap-4 pt-4 mt-4 border-t border-neutral-100">
+          <Link 
+            to="/register" 
+            className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors"
+          >
+            Create Account
+          </Link>
+          <span className="text-neutral-300">|</span>
           <a 
             href="#" 
             className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors"

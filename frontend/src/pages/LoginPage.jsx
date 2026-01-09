@@ -13,7 +13,7 @@ function LoginPage() {
         
         {/* Heading */}
         <h1 className="text-2xl font-semibold text-neutral-800 text-center mb-2">
-          Lumina HR
+          BHOOMI'S HRMS
         </h1>
         
         {/* Subheading */}
@@ -27,7 +27,7 @@ function LoginPage() {
         {/* Footer text */}
         <div className="mt-8 pt-6 border-t border-neutral-100">
           <p className="text-xs text-center text-neutral-400">
-            © 2024 Lumina Enterprise Systems. Protected by reCAPTCHA.
+            © 2024 BHOOMI'S HRMS. Protected by reCAPTCHA.
           </p>
         </div>
       </div>

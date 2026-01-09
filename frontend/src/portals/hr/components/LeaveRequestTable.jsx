@@ -1,47 +1,51 @@
+import { useState, useEffect } from 'react'
+import { hrService } from '../../../services/hrService'
+
 function LeaveRequestTable() {
-  // Sample leave request data
-  const leaveRequests = [
-    {
-      id: 1,
-      name: 'Michael Chen',
-      leaveType: 'Annual Leave',
-      duration: '3 Days',
-      dates: 'Oct 24 - Oct 26',
-      status: 'Pending',
-      avatar: 'MC',
-      avatarColor: 'bg-blue-500'
-    },
-    {
-      id: 2,
-      name: 'Emily Davis',
-      leaveType: 'Sick Leave',
-      duration: '1 Day',
-      dates: 'Oct 24',
-      status: 'Approved',
-      avatar: 'ED',
-      avatarColor: 'bg-purple-500'
-    },
-    {
-      id: 3,
-      name: 'James Wilson',
-      leaveType: 'Remote Work',
-      duration: '2 Days',
-      dates: 'Oct 28 - Oct 29',
-      status: 'Pending',
-      avatar: 'JW',
-      avatarColor: 'bg-orange-500'
-    },
-    {
-      id: 4,
-      name: 'Sarah Miller',
-      leaveType: 'Personal Leave',
-      duration: 'Half Day',
-      dates: 'Oct 25',
-      status: 'Approved',
-      avatar: 'SM',
-      avatarColor: 'bg-green-500'
-    },
-  ]
+  const [leaveRequests, setLeaveRequests] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    fetchLeaveRequests()
+  }, [])
+
+  const fetchLeaveRequests = async () => {
+    try {
+      setIsLoading(true)
+      const response = await hrService.getLeaveRequests()
+      if (response.success) {
+        // Transform backend data to match UI format
+        const transformed = response.data.leave_requests.slice(0, 4).map(leave => ({
+          id: leave._id,
+          name: leave.employee?.full_name || 'Unknown',
+          leaveType: leave.leave_type || 'Leave',
+          duration: `${leave.days || 1} Day${leave.days > 1 ? 's' : ''}`,
+          dates: `${new Date(leave.start_date).toLocaleDateString()} - ${new Date(leave.end_date).toLocaleDateString()}`,
+          status: leave.status.charAt(0).toUpperCase() + leave.status.slice(1),
+          avatar: leave.employee?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U',
+          avatarColor: getRandomColor()
+        }))
+        setLeaveRequests(transformed)
+      }
+    } catch (error) {
+      console.error('Failed to fetch leave requests:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const getRandomColor = () => {
+    const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-green-500']
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
+        <div className="text-center text-neutral-400">Loading leave requests...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">

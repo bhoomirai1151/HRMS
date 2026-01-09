@@ -1,71 +1,45 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../../shared/hooks/useAuth'
+import { useState, useEffect } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import { candidateService } from '../../../services/candidateService'
 
 function CandidateJobsPage() {
-  const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { onNavigate, onLogout } = useOutletContext()
   const [searchQuery, setSearchQuery] = useState('')
   const [locationFilter, setLocationFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
+  const [jobPostings, setJobPostings] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  // Sample job postings data
-  const jobPostings = [
-    {
-      id: 1,
-      title: 'Senior Product Designer',
-      department: 'Design & Product',
-      location: 'Remote',
-      type: 'Full-time',
-      experience: '5+ Years',
-      postedDate: 'Posted 2 days ago'
-    },
-    {
-      id: 2,
-      title: 'Frontend Engineer',
-      department: 'Engineering',
-      location: 'New York, USA',
-      type: 'Full-time',
-      experience: '3+ Years',
-      postedDate: 'Posted 5 days ago'
-    },
-    {
-      id: 3,
-      title: 'HR Manager',
-      department: 'People Operations',
-      location: 'London, UK',
-      type: 'Full-time',
-      experience: '7+ Years',
-      postedDate: 'Posted 1 week ago'
-    },
-    {
-      id: 4,
-      title: 'Marketing Specialist',
-      department: 'Marketing',
-      location: 'Remote',
-      type: 'Part-time',
-      experience: '2+ Years',
-      postedDate: 'Posted 3 days ago'
-    },
-    {
-      id: 5,
-      title: 'Data Analyst',
-      department: 'Data Science',
-      location: 'Berlin, DE',
-      type: 'Contract',
-      experience: '4+ Years',
-      postedDate: 'Posted 2 weeks ago'
-    },
-    {
-      id: 6,
-      title: 'Customer Success Lead',
-      department: 'Sales & Success',
-      location: 'Austin, USA',
-      type: 'Full-time',
-      experience: '5+ Years',
-      postedDate: 'Posted 1 day ago'
+  // Fetch jobs from backend
+  useEffect(() => {
+    const fetchJobs = async () => {
+      try {
+        setIsLoading(true)
+        const response = await candidateService.getJobs()
+        if (response.success) {
+          // Transform backend data to match UI format
+          const transformedJobs = response.data.jobs.map(job => ({
+            id: job._id,
+            title: job.title,
+            department: job.department,
+            location: job.location,
+            type: job.type || 'Full-time',
+            experience: job.requirements || 'Not specified',
+            postedDate: `Posted ${new Date(job.posted_date).toLocaleDateString()}`,
+            description: job.description
+          }))
+          setJobPostings(transformedJobs)
+        }
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setIsLoading(false)
+      }
     }
-  ]
+
+    fetchJobs()
+  }, [])
 
   // Filter jobs based on search and filters
   const filteredJobs = jobPostings.filter(job => {
@@ -93,40 +67,24 @@ function CandidateJobsPage() {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-neutral-50">
-      {/* Header */}
-      <header className="bg-white border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                <path d="M2 17l10 5 10-5"/>
-                <path d="M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            <span className="text-xl font-semibold text-neutral-800">Lumina Careers</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => {
-                logout()
-                navigate('/candidate/login')
-              }}
-              className="px-4 py-2 text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-2"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-              Logout
-            </button>
-          </div>
-        </div>
-      </header>
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-neutral-400">Loading jobs...</div>
+      </div>
+    )
+  }
 
+  if (error) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-red-500">Error: {error}</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-neutral-50">
       {/* Hero Section */}
       <section className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-6 py-16 text-center">
@@ -134,7 +92,7 @@ function CandidateJobsPage() {
             Build the future of work with us
           </h1>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            We are looking for passionate individuals who want to make a difference. Explore our open roles and find your place at Lumina.
+            We are looking for passionate individuals who want to make a difference. Explore our open roles and find your place at Bhoomi's HRMS.
           </p>
         </div>
       </section>
@@ -201,7 +159,7 @@ function CandidateJobsPage() {
               <div
                 key={job.id}
                 className="bg-white rounded-xl border border-neutral-200 shadow-sm p-6 hover:shadow-lg transition-shadow duration-200 cursor-pointer"
-                onClick={() => navigate(`/candidate/jobs/${job.id}`)}
+                onClick={() => onNavigate('jobs', job.id)}
               >
                 {/* Job Title */}
                 <h3 className="text-xl font-semibold text-neutral-900 mb-2">
@@ -246,7 +204,13 @@ function CandidateJobsPage() {
                 {/* Footer */}
                 <div className="flex items-center justify-between pt-4 border-t border-neutral-200">
                   <span className="text-xs text-neutral-500">{job.postedDate}</span>
-                  <button className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition-colors duration-200">
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onNavigate('apply', job.id)
+                    }}
+                    className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition-colors duration-200"
+                  >
                     Apply Now
                   </button>
                 </div>

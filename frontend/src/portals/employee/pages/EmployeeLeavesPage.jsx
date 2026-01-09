@@ -1,95 +1,102 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useAuth } from '../../../shared/hooks/useAuth'
+import { employeeService } from '../../../services/employeeService'
 
 function EmployeeLeavesPage() {
+  const { user } = useAuth()
   const [leaveType, setLeaveType] = useState('')
-  const [fromDate, setFromDate] = useState('Dec 12, 2024')
-  const [toDate, setToDate] = useState('Dec 14, 2024')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
   const [reason, setReason] = useState('')
+  const [leaveHistory, setLeaveHistory] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Leave balance data
-  const leaveBalances = [
-    {
-      id: 1,
-      type: 'Annual Leave',
-      available: '12',
-      total: '20',
-      borderColor: 'border-l-blue-500'
-    },
-    {
-      id: 2,
-      type: 'Sick Leave',
-      available: '08',
-      total: '10',
-      borderColor: 'border-l-green-500'
-    },
-    {
-      id: 3,
-      type: 'Casual Leave',
-      available: '03',
-      total: '08',
-      borderColor: 'border-l-amber-500'
-    },
-    {
-      id: 4,
-      type: 'Compensatory',
-      available: '01',
-      total: '',
-      borderColor: 'border-l-purple-500'
-    },
-  ]
+  useEffect(() => {
+    const fetchLeaveRequests = async () => {
+      if (!user?._id) return
+      
+      try {
+        setIsLoading(true)
+        const response = await employeeService.getLeaveRequests(user._id)
+        if (response.success) {
+          setLeaveHistory(response.data.requests || [])
+        }
+      } catch (error) {
+        console.error('Failed to fetch leave requests:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    
+    fetchLeaveRequests()
+  }, [user])
 
-  // Leave history data
-  const leaveHistory = [
-    {
-      id: 1,
-      leaveType: 'Sick Leave',
-      from: 'Nov 28, 2024',
-      to: 'Nov 29, 2024',
-      days: '2',
-      reason: 'Viral fever',
-      status: 'Approved'
-    },
-    {
-      id: 2,
-      leaveType: 'Annual Leave',
-      from: 'Oct 15, 2024',
-      to: 'Oct 20, 2024',
-      days: '5',
-      reason: 'Family vacation',
-      status: 'Approved'
-    },
-    {
-      id: 3,
-      leaveType: 'Casual Leave',
-      from: 'Sep 10, 2024',
-      to: 'Sep 10, 2024',
-      days: '1',
-      reason: 'Personal work',
-      status: 'Rejected'
-    },
-    {
-      id: 4,
-      leaveType: 'Sick Leave',
-      from: 'Aug 05, 2024',
-      to: 'Aug 05, 2024',
-      days: '1',
-      reason: 'Doctor appointment',
-      status: 'Approved'
-    },
-    {
-      id: 5,
-      leaveType: 'Annual Leave',
-      from: 'Jul 01, 2024',
-      to: 'Jul 03, 2024',
-      days: '3',
-      reason: 'Personal trip',
-      status: 'Approved'
-    },
-  ]
+  // Calculate leave balances from leave history
+  const calculateLeaveBalances = () => {
+    const leaveTypes = {
+      'sick': { total: 10, used: 0, borderColor: 'border-l-green-500', displayName: 'Sick Leave' },
+      'casual': { total: 8, used: 0, borderColor: 'border-l-amber-500', displayName: 'Casual Leave' },
+      'earned': { total: 20, used: 0, borderColor: 'border-l-blue-500', displayName: 'Earned Leave' }
+    }
 
-  const handleSubmit = (e) => {
+    leaveHistory.forEach(request => {
+      if (request.status === 'approved' && leaveTypes[request.leave_type]) {
+        const startDate = new Date(request.start_date)
+        const endDate = new Date(request.end_date)
+        const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1
+        leaveTypes[request.leave_type].used += days
+      }
+    })
+
+    return Object.entries(leaveTypes).map(([type, data], index) => ({
+      id: index + 1,
+      type: data.displayName,
+      available: String(data.total - data.used),
+      total: String(data.total),
+      borderColor: data.borderColor
+    }))
+  }
+
+  const leaveBalances = calculateLeaveBalances()
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Leave request submitted')
+    
+    if (!leaveType || !fromDate || !toDate || !reason) {
+      alert('Please fill in all fields')
+      return
+    }
+    
+    try {
+      setIsSubmitting(true)
+      const response = await employeeService.submitLeaveRequest({
+        employee_id: user._id,
+        leave_type: leaveType,
+        start_date: fromDate,
+        end_date: toDate,
+        reason: reason
+      })
+      
+      if (response.success) {
+        alert('Leave request submitted successfully!')
+        // Refresh leave history
+        const updatedResponse = await employeeService.getLeaveRequests(user._id)
+        if (updatedResponse.success) {
+          setLeaveHistory(updatedResponse.data.requests || [])
+        }
+        // Reset form
+        setLeaveType('')
+        setFromDate('')
+        setToDate('')
+        setReason('')
+      }
+    } catch (error) {
+      console.error('Failed to submit leave request:', error)
+      alert('Failed to submit leave request. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const getStatusStyle = (status) => {
@@ -101,6 +108,34 @@ function EmployeeLeavesPage() {
       default:
         return 'bg-neutral-100 text-neutral-600'
     }
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-neutral-400">Loading...</div>
+      </div>
+    )
+  }
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
+
+  const calculateDays = (startDate, endDate) => {
+    const start = new Date(startDate)
+    const end = new Date(endDate)
+    return Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1
+  }
+
+  const getLeaveTypeDisplayName = (type) => {
+    const displayNames = {
+      'sick': 'Sick Leave',
+      'casual': 'Casual Leave',
+      'earned': 'Earned Leave'
+    }
+    return displayNames[type] || type
   }
 
   return (
@@ -147,10 +182,9 @@ function EmployeeLeavesPage() {
                   className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm text-neutral-600 focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
                 >
                   <option value="">Select type...</option>
-                  <option value="annual">Annual Leave</option>
                   <option value="sick">Sick Leave</option>
                   <option value="casual">Casual Leave</option>
-                  <option value="compensatory">Compensatory</option>
+                  <option value="earned">Earned Leave</option>
                 </select>
               </div>
 
@@ -161,7 +195,7 @@ function EmployeeLeavesPage() {
                     From Date
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
                     className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm text-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
@@ -172,7 +206,7 @@ function EmployeeLeavesPage() {
                     To Date
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
                     className="w-full px-4 py-2.5 border border-neutral-200 rounded-lg text-sm text-neutral-800 focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
@@ -181,14 +215,16 @@ function EmployeeLeavesPage() {
               </div>
 
               {/* Duration Display */}
-              <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-2">
-                  Duration
-                </label>
-                <div className="px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg text-sm text-neutral-600">
-                  3 Days
+              {fromDate && toDate && (
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-2">
+                    Duration
+                  </label>
+                  <div className="px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg text-sm text-neutral-600">
+                    {calculateDays(fromDate, toDate)} Days
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Reason */}
               <div>
@@ -207,9 +243,10 @@ function EmployeeLeavesPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full bg-[#031e3e] hover:bg-[#031e3e]/90 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                disabled={isSubmitting}
+                className="w-full bg-[#031e3e] hover:bg-[#031e3e]/90 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Submit Request
+                {isSubmitting ? 'Submitting...' : 'Submit Request'}
               </button>
             </form>
           </div>
@@ -242,20 +279,28 @@ function EmployeeLeavesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {leaveHistory.map((leave) => (
-                    <tr key={leave.id} className="border-b border-neutral-50 hover:bg-neutral-25 transition-colors">
-                      <td className="py-4 px-6 text-sm text-neutral-800">{leave.leaveType}</td>
-                      <td className="py-4 px-6 text-sm text-neutral-600">{leave.from}</td>
-                      <td className="py-4 px-6 text-sm text-neutral-600">{leave.to}</td>
-                      <td className="py-4 px-6 text-sm text-neutral-600">{leave.days}</td>
-                      <td className="py-4 px-6 text-sm text-neutral-600">{leave.reason}</td>
-                      <td className="py-4 px-6">
-                        <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(leave.status)}`}>
-                          {leave.status}
-                        </span>
+                  {leaveHistory.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" className="py-8 text-center text-neutral-500">
+                        No leave requests found
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    leaveHistory.map((leave) => (
+                      <tr key={leave._id} className="border-b border-neutral-50 hover:bg-neutral-25 transition-colors">
+                        <td className="py-4 px-6 text-sm text-neutral-800">{getLeaveTypeDisplayName(leave.leave_type)}</td>
+                        <td className="py-4 px-6 text-sm text-neutral-600">{formatDate(leave.start_date)}</td>
+                        <td className="py-4 px-6 text-sm text-neutral-600">{formatDate(leave.end_date)}</td>
+                        <td className="py-4 px-6 text-sm text-neutral-600">{calculateDays(leave.start_date, leave.end_date)}</td>
+                        <td className="py-4 px-6 text-sm text-neutral-600">{leave.reason}</td>
+                        <td className="py-4 px-6">
+                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(leave.status.charAt(0).toUpperCase() + leave.status.slice(1))}`}>
+                            {leave.status.charAt(0).toUpperCase() + leave.status.slice(1)}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
