@@ -9,7 +9,7 @@ import logging
 
 from app.config import settings
 from app.database import database
-from app.routes import auth, hr, employee, candidate
+from app.routes import auth, hr, employee, candidate, notification, payroll
 
 
 # -------------------- Logging --------------------
@@ -23,13 +23,21 @@ logger = logging.getLogger(__name__)
 # -------------------- Lifespan --------------------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting up...")
-    await database.connect()
-    logger.info("✓ Database connected")
-    yield
-    logger.info("Shutting down...")
-    await database.disconnect()
-    logger.info("✓ Database disconnected")
+    try:
+        logger.info("Starting up...")
+        await database.connect()
+        logger.info("✓ Database connected")
+        yield
+    except Exception as e:
+        logger.error(f"Startup error: {e}", exc_info=True)
+        raise
+    finally:
+        try:
+            logger.info("Shutting down...")
+            await database.disconnect()
+            logger.info("✓ Database disconnected")
+        except Exception as e:
+            logger.error(f"Shutdown error: {e}", exc_info=True)
 
 
 # -------------------- FastAPI App --------------------
@@ -53,7 +61,7 @@ app = FastAPI(
 # -------------------- CORS --------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=["*"],  # Allow all origins for development
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -65,6 +73,8 @@ app.include_router(auth.router)
 app.include_router(hr.router)
 app.include_router(employee.router)
 app.include_router(candidate.router)
+app.include_router(notification.router)
+app.include_router(payroll.router)
 
 
 # -------------------- Health --------------------

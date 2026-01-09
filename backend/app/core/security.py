@@ -2,43 +2,44 @@
 security.py - Security Utilities
 
 JWT token generation/validation and password hashing utilities.
-Uses bcrypt for password hashing and python-jose for JWT operations.
+Uses base64 for password encoding and python-jose for JWT operations.
 """
 
-from passlib.context import CryptContext
+import base64
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
 from app.config import settings
 
-# Password hashing context
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
 
 def hash_password(password: str) -> str:
     """
-    Hash password using bcrypt.
+    Encode password using base64.
     
     Args:
         password: Plain text password
         
     Returns:
-        str: Hashed password
+        str: Base64 encoded password
     """
-    return pwd_context.hash(password)
+    return base64.b64encode(password.encode()).decode()
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
+def verify_password(plain_password: str, encoded_password: str) -> bool:
     """
-    Verify plain password against hash.
+    Verify plain password against encoded password.
     
     Args:
         plain_password: Plain text password to verify
-        hashed_password: Hashed password from database
+        encoded_password: Base64 encoded password from database
         
     Returns:
         bool: True if passwords match
     """
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        decoded = base64.b64decode(encoded_password.encode()).decode()
+        return plain_password == decoded
+    except Exception:
+        return False
 
 
 def create_access_token(data: dict, expires_delta: timedelta = None) -> str:

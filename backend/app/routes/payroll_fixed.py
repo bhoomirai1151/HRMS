@@ -1,0 +1,341 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List, Optional
+from datetime import datetime
+from app.core.dependencies import get_current_user
+from app.services.payroll_service import PayrollService
+from app.database import get_database
+from app.models.payroll import (
+    SalaryStructure, SalaryStructureCreate, SalaryStructureUpdate,
+    PayrollRecord, PayrollRecordCreate, PayrollRecordUpdate,
+    PayrollApproval, PayrollPayment, Payslip, StatutoryCompliance
+)
+
+router = APIRouter()
+
+async def get_payroll_service(db = Depends(get_database)):
+    return PayrollService(db)
+
+# ============ Salary Structure Endpoints ============
+
+@router.post("/salary-structures", response_model=SalaryStructure, status_code=status.HTTP_201_CREATED)
+async def create_salary_structure(
+    data: SalaryStructureCreate,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Create a new salary structure for an employee (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can create salary structures"
+        )
+    
+    try:
+        structure = await service.create_salary_structure(data, str(current_user["_id"]))
+        return structure
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+@router.get("/salary-structures", response_model=List[SalaryStructure])
+async def get_all_salary_structures(
+    skip: int = 0,
+    limit: int = 100,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get all salary structures (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can view all salary structures"
+        )
+    
+    structures = await service.get_all_salary_structures(skip, limit)
+    return structures
+
+@router.get("/salary-structures/{structure_id}", response_model=SalaryStructure)
+async def get_salary_structure(
+    structure_id: str,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get a specific salary structure"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can view salary structures"
+        )
+    
+    structure = await service.get_salary_structure(structure_id)
+    if not structure:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary structure not found")
+    
+    return structure
+
+@router.get("/employees/{employee_id}/salary-structure", response_model=SalaryStructure)
+async def get_employee_active_salary_structure(
+    employee_id: str,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get active salary structure for an employee"""
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    structure = await service.get_active_salary_structure(employee_id)
+    if not structure:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No active salary structure found")
+    
+    return structure
+
+@router.get("/employees/{employee_id}/salary-structures", response_model=List[SalaryStructure])
+async def get_employee_salary_structures(
+    employee_id: str,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get all salary structures for an employee"""
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    structures = await service.get_employee_salary_structures(employee_id)
+    return structures
+
+@router.put("/salary-structures/{structure_id}", response_model=SalaryStructure)
+async def update_salary_structure(
+    structure_id: str,
+    data: SalaryStructureUpdate,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Update a salary structure (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can update salary structures"
+        )
+    
+    structure = await service.update_salary_structure(structure_id, data)
+    if not structure:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Salary structure not found")
+    
+    return structure
+
+# ============ Payroll Processing Endpoints ============
+
+@router.post("/payroll", response_model=PayrollRecord, status_code=status.HTTP_201_CREATED)
+async def generate_payroll(
+    data: PayrollRecordCreate,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Generate payroll for an employee for a specific month (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can generate payroll"
+        )
+    
+    try:
+        payroll = await service.generate_payroll(data, str(current_user["_id"]))
+        return payroll
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+@router.get("/payroll", response_model=List[PayrollRecord])
+async def get_payroll_records(
+    month: Optional[int] = None,
+    year: Optional[int] = None,
+    status: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 100,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get payroll records with filters (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can view all payroll records"
+        )
+    
+    records = await service.get_payroll_records(month, year, status, skip, limit)
+    return records
+
+@router.get("/payroll/{record_id}", response_model=PayrollRecord)
+async def get_payroll_record(
+    record_id: str,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get a specific payroll record"""
+    record = await service.get_payroll_record(record_id)
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payroll record not found")
+    
+    # Allow HR or the employee themselves
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != record.employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    return record
+
+@router.get("/employees/{employee_id}/payroll", response_model=List[PayrollRecord])
+async def get_employee_payroll_records(
+    employee_id: str,
+    limit: int = 12,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get payroll records for an employee"""
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    records = await service.get_employee_payroll_records(employee_id, limit)
+    return records
+
+@router.put("/payroll/{record_id}", response_model=PayrollRecord)
+async def update_payroll_record(
+    record_id: str,
+    data: PayrollRecordUpdate,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Update payroll record (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can update payroll records"
+        )
+    
+    record = await service.update_payroll_record(record_id, data)
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payroll record not found")
+    
+    return record
+
+@router.post("/payroll/{record_id}/approve", response_model=PayrollRecord)
+async def approve_payroll(
+    record_id: str,
+    approval: PayrollApproval,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Approve or reject payroll (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can approve payroll"
+        )
+    
+    record = await service.approve_payroll(record_id, approval, str(current_user["_id"]))
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payroll record not found")
+    
+    return record
+
+@router.post("/payroll/{record_id}/payment", response_model=PayrollRecord)
+async def process_payment(
+    record_id: str,
+    payment: PayrollPayment,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Process payment for payroll (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can process payments"
+        )
+    
+    record = await service.process_payment(record_id, payment)
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payroll record not found")
+    
+    return record
+
+# ============ Payslip Endpoints ============
+
+@router.get("/payslips/{payslip_id}", response_model=Payslip)
+async def get_payslip(
+    payslip_id: str,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get a specific payslip"""
+    payslip = await service.get_payslip(payslip_id)
+    if not payslip:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payslip not found")
+    
+    # Allow HR or the employee themselves
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != payslip.employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    return payslip
+
+@router.get("/employees/{employee_id}/payslips", response_model=List[Payslip])
+async def get_employee_payslips(
+    employee_id: str,
+    limit: int = 12,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get payslips for an employee"""
+    if current_user.get("role") != "hr" and str(current_user["_id"]) != employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied"
+        )
+    
+    payslips = await service.get_employee_payslips(employee_id, limit)
+    return payslips
+
+# ============ Statutory Compliance Endpoints ============
+
+@router.post("/statutory-compliance", response_model=StatutoryCompliance, status_code=status.HTTP_201_CREATED)
+async def generate_statutory_compliance(
+    month: int,
+    year: int,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Generate statutory compliance report (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can generate statutory compliance"
+        )
+    
+    compliance = await service.generate_statutory_compliance(month, year, str(current_user["_id"]))
+    return compliance
+
+@router.get("/statutory-compliance", response_model=List[StatutoryCompliance])
+async def get_statutory_compliance(
+    month: Optional[int] = None,
+    year: Optional[int] = None,
+    current_user: dict = Depends(get_current_user),
+    service: PayrollService = Depends(get_payroll_service)
+):
+    """Get statutory compliance records (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can view statutory compliance"
+        )
+    
+    records = await service.get_statutory_compliance(month, year)
+    return records

@@ -32,15 +32,15 @@ class EmployeeResponse(BaseModel):
 
 class JobPostingRequest(BaseModel):
     """Job posting creation request."""
-    id: str = Field(..., alias="_id")
+    id: str
     title: str
     department: str
+    location: str
+    type: str
     description: str
-    requirements: List[str]
+    requirements: str
+    responsibilities: str
     salary_range: Optional[str] = None
-    
-    class Config:
-        populate_by_name = True
 
 
 class JobPostingResponse(BaseModel):
@@ -49,16 +49,19 @@ class JobPostingResponse(BaseModel):
     id: str
     title: str
     department: str
+    location: str
+    type: str
     description: str
-    requirements: List[str]
+    requirements: str
+    responsibilities: str
     salary_range: Optional[str] = None
     posted_date: datetime
-    status: str = "open"
+    status: str = "active"
 
 
 class CandidateStatusUpdate(BaseModel):
     """Update candidate application status."""
-    status: str = Field(..., pattern="^(pending|reviewed|shortlisted|rejected|offered)$")
+    status: str = Field(..., pattern="^(pending|reviewing|shortlisted|interview|offered|rejected|withdrawn)$")
     feedback: Optional[str] = None
 
 

@@ -73,20 +73,30 @@ async def login(
         service = AuthService(db)
         tokens = await service.login(login_data)
         
+        # Get user info to return with tokens
+        users_collection = db["users"]
+        user = await users_collection.find_one({"email": login_data.email})
+        
         return success_response(
             message="Login successful",
             data={
                 "access_token": tokens["access_token"],
                 "refresh_token": tokens["refresh_token"],
-                "token_type": tokens["token_type"]
+                "user": {
+                    "_id": str(user["_id"]),
+                    "email": user["email"],
+                    "full_name": user["full_name"],
+                    "role": user["role"]
+                }
             }
         )
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
+        logger.error(f"Login error: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Login failed"
+            detail=f"Login failed: {str(e)}"
         )
 
 

@@ -58,3 +58,33 @@ class EmployeeProfileResponse(BaseModel):
     position: str
     phone: Optional[str] = None
     hire_date: Optional[str] = None
+
+
+class UpdateProfileRequest(BaseModel):
+    """Update employee profile request."""
+    employee_id: str
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    department: Optional[str] = None
+    position: Optional[str] = None
+
+
+class ChangePasswordRequest(BaseModel):
+    """Change password request."""
+    employee_id: str
+    current_password: str
+    new_password: str
+
+
+class DocumentResponse(BaseModel):
+    """Document response."""
+    id: str = Field(..., alias="_id")
+    employee_id: str
+    name: str
+    category: str
+    file_url: str
+    file_size: str
+    file_type: str
+    uploaded_by: str
+    uploaded_at: datetime

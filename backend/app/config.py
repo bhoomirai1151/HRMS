@@ -25,8 +25,22 @@ class Settings(BaseSettings):
     # Gemini AI
     gemini_api_key: str = ""
     
+    # Email Configuration
+    SMTP_SERVER: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = ""
+    FROM_EMAIL: str = "noreply@hrms.com"
+    COMPANY_NAME: str = "HRMS Company"
+    
     # CORS
-    cors_origins: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: List[str] = [
+        "http://localhost:5173", 
+        "http://localhost:5177",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5177"
+    ]
     
     # App
     app_name: str = "HRMS Backend API"

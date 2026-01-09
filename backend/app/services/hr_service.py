@@ -125,10 +125,13 @@ class HRService:
             "id": job_data.id,  # Custom ID provided by user
             "title": job_data.title,
             "department": job_data.department,
+            "location": job_data.location,
+            "type": job_data.type,
             "description": job_data.description,
             "requirements": job_data.requirements,
+            "responsibilities": job_data.responsibilities,
             "salary_range": job_data.salary_range,
-            "status": "open",
+            "status": "active",
             "posted_date": datetime.utcnow()
         }
         
@@ -188,9 +191,38 @@ class HRService:
         Returns:
             tuple: (candidates list, total count)
         """
-        candidates = await self.applications_collection.find({}).skip(skip).limit(limit).to_list(limit)
+        # Get applications
+        applications = await self.applications_collection.find({}).skip(skip).limit(limit).sort("applied_at", -1).to_list(limit)
         total = await self.applications_collection.count_documents({})
-        return candidates, total
+        
+        # Enrich with candidate and job details
+        enriched_applications = []
+        users_collection = self.db["users"]
+        
+        for app in applications:
+            # Get candidate details from users collection
+            candidate = await users_collection.find_one({"_id": app["candidate_id"]})
+            
+            # Get job details from jobs collection
+            job = await self.jobs_collection.find_one({"_id": app["job_id"]})
+            
+            enriched_app = {
+                "_id": str(app["_id"]),
+                "candidate_id": str(app["candidate_id"]),
+                "job_id": str(app["job_id"]),
+                "name": candidate.get("full_name", "Unknown") if candidate else "Unknown",
+                "email": candidate.get("email", "N/A") if candidate else "N/A",
+                "phone": candidate.get("phone", "N/A") if candidate else "N/A",
+                "position": job.get("title", "N/A") if job else "N/A",
+                "experience": candidate.get("experience", 0) if candidate else 0,
+                "status": app.get("status", "pending"),
+                "applied_date": app.get("applied_at", "").isoformat() if hasattr(app.get("applied_at"), 'isoformat') else str(app.get("applied_at", "")),
+                "resume": app.get("resume_url", ""),
+                "cover_letter": app.get("cover_letter", "")
+            }
+            enriched_applications.append(enriched_app)
+        
+        return enriched_applications, total
     
     async def update_candidate_status(self, application_id: str, status_data: CandidateStatusUpdate) -> dict:
         """

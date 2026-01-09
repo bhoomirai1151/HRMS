@@ -81,6 +81,20 @@ class AuthService:
                 detail="Invalid email or password"
             )
         
+        # Debug logging
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.info(f"Login attempt for: {login_data.email}")
+        logger.info(f"Password hash type: {type(user.get('password_hash'))}")
+        logger.info(f"Password hash value (first 30 chars): {str(user.get('password_hash'))[:30]}")
+        
+        # Check if password_hash exists and is valid
+        if not user.get("password_hash"):
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="User account is corrupted. Please contact administrator."
+            )
+        
         # Verify password
         if not verify_password(login_data.password, user["password_hash"]):
             raise HTTPException(
@@ -99,8 +113,7 @@ class AuthService:
         
         return {
             "access_token": access_token,
-            "refresh_token": refresh_token,
-            "token_type": "bearer"
+            "refresh_token": refresh_token
         }
     
     async def refresh_access_token(self, refresh_token: str) -> str:
