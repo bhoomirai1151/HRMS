@@ -187,6 +187,20 @@ export const updatePayrollRecord = async (recordId, data) => {
   }
 }
 
+export const deletePayrollRecord = async (recordId) => {
+  try {
+    await axios.delete(`${API_BASE_URL}/payroll/${recordId}`, {
+      headers: { Authorization: getAuthToken() }
+    })
+    return { success: true }
+  } catch (error) {
+    return {
+      success: false,
+      message: error.response?.data?.detail || 'Failed to delete payroll record'
+    }
+  }
+}
+
 export const approvePayroll = async (recordId, approvalData) => {
   try {
     const response = await axios.post(`${API_BASE_URL}/payroll/${recordId}/approve`, approvalData, {
@@ -293,6 +307,7 @@ const payrollService = {
   getPayrollRecord,
   getEmployeePayrollRecords,
   updatePayrollRecord,
+  deletePayrollRecord,
   approvePayroll,
   processPayment,
   // Payslips

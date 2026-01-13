@@ -1,6 +1,6 @@
 // Employee Portal API service
 
-const API_BASE_URL = '/api'
+const API_BASE_URL = 'http://127.0.0.1:8000/api'
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('access_token')

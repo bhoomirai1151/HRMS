@@ -7,6 +7,8 @@ import EmployeeLeavesPage from '../pages/EmployeeLeavesPage'
 import EmployeeAttendancePage from '../pages/EmployeeAttendancePage'
 import EmployeeDocumentsPage from '../pages/EmployeeDocumentsPage'
 import EmployeeNotificationsPage from '../pages/EmployeeNotificationsPage'
+import EmployeePayslipsPage from '../pages/EmployeePayslipsPage'
+import EmployeePerformancePage from '../pages/EmployeePerformancePage'
 
 function EmployeeRoutes() {
   return (
@@ -19,6 +21,8 @@ function EmployeeRoutes() {
         <Route path="leaves" element={<EmployeeLeavesPage />} />
         <Route path="attendance" element={<EmployeeAttendancePage />} />
         <Route path="documents" element={<EmployeeDocumentsPage />} />
+        <Route path="payslips" element={<EmployeePayslipsPage />} />
+        <Route path="performance" element={<EmployeePerformancePage />} />
         <Route path="notifications" element={<EmployeeNotificationsPage />} />
       </Route>
     </Routes>

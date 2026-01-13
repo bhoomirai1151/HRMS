@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import payrollService from '../../../services/payrollService'
 import { hrService } from '../../../services/hrService'
+import jsPDF from 'jspdf'
 
 function HRPayslipsPage() {
   const [payslips, setPayslips] = useState([])
@@ -72,8 +73,100 @@ function HRPayslipsPage() {
   }
 
   const handleDownloadPayslip = (payslip) => {
-    // Generate PDF or download functionality
-    alert('Download payslip functionality - would generate PDF')
+    const doc = new jsPDF()
+    
+    // Company Header
+    doc.setFontSize(20)
+    doc.setFont('helvetica', 'bold')
+    doc.text('PAYSLIP', 105, 20, { align: 'center' })
+    
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.text('Company Name', 105, 28, { align: 'center' })
+    doc.text('Company Address', 105, 33, { align: 'center' })
+    
+    // Payslip Details
+    doc.setFontSize(11)
+    doc.setFont('helvetica', 'bold')
+    doc.text(`Payslip for ${getMonthName(payslip.month)} ${payslip.year}`, 20, 45)
+    
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(10)
+    
+    // Employee Info Box
+    doc.rect(20, 50, 170, 30)
+    doc.text('Employee Name:', 25, 58)
+    doc.text(payslip.employee_name || 'N/A', 80, 58)
+    
+    doc.text('Employee ID:', 25, 65)
+    doc.text(payslip.employee_id || 'N/A', 80, 65)
+    
+    doc.text('Email:', 25, 72)
+    doc.text(payslip.employee_email || 'N/A', 80, 72)
+    
+    // Earnings Section
+    let yPos = 90
+    doc.setFont('helvetica', 'bold')
+    doc.text('EARNINGS', 20, yPos)
+    doc.text('AMOUNT', 160, yPos, { align: 'right' })
+    
+    doc.setFont('helvetica', 'normal')
+    yPos += 5
+    doc.line(20, yPos, 190, yPos)
+    yPos += 7
+    
+    const earnings = payslip.earnings || []
+    earnings.forEach(earning => {
+      doc.text(earning.name, 25, yPos)
+      doc.text(formatCurrency(earning.amount), 185, yPos, { align: 'right' })
+      yPos += 6
+    })
+    
+    yPos += 3
+    doc.setFont('helvetica', 'bold')
+    doc.text('Total Earnings:', 25, yPos)
+    doc.text(formatCurrency(payslip.gross_salary), 185, yPos, { align: 'right' })
+    
+    // Deductions Section
+    yPos += 15
+    doc.setFont('helvetica', 'bold')
+    doc.text('DEDUCTIONS', 20, yPos)
+    doc.text('AMOUNT', 160, yPos, { align: 'right' })
+    
+    doc.setFont('helvetica', 'normal')
+    yPos += 5
+    doc.line(20, yPos, 190, yPos)
+    yPos += 7
+    
+    const deductions = payslip.deductions || []
+    deductions.forEach(deduction => {
+      doc.text(deduction.name, 25, yPos)
+      doc.text(formatCurrency(deduction.amount), 185, yPos, { align: 'right' })
+      yPos += 6
+    })
+    
+    yPos += 3
+    doc.setFont('helvetica', 'bold')
+    doc.text('Total Deductions:', 25, yPos)
+    doc.text(formatCurrency(payslip.total_deductions), 185, yPos, { align: 'right' })
+    
+    // Net Pay
+    yPos += 15
+    doc.setFillColor(240, 240, 240)
+    doc.rect(20, yPos - 5, 170, 10, 'F')
+    doc.setFontSize(12)
+    doc.setFont('helvetica', 'bold')
+    doc.text('NET PAY:', 25, yPos)
+    doc.text(formatCurrency(payslip.net_salary), 185, yPos, { align: 'right' })
+    
+    // Footer
+    yPos += 20
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'italic')
+    doc.text('This is a computer-generated payslip and does not require a signature.', 105, yPos, { align: 'center' })
+    
+    // Download
+    doc.save(`Payslip_${payslip.employee_name}_${getMonthName(payslip.month)}_${payslip.year}.pdf`)
   }
 
   return (

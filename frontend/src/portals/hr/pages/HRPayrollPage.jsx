@@ -13,7 +13,9 @@ function HRPayrollPage() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear())
   const [showApprovalModal, setShowApprovalModal] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState(null)
+  const [editFormData, setEditFormData] = useState({})
 
   useEffect(() => {
     fetchPayrollRecords()
@@ -71,6 +73,35 @@ function HRPayrollPage() {
     alert(`View payroll details for ${record.employee_name}`)
   }
 
+  const handleEdit = (record) => {
+    setSelectedRecord(record)
+    setEditFormData({
+      overtime_hours: record.overtime_hours || 0,
+      overtime_amount: record.overtime_amount || 0,
+      other_allowances: record.other_allowances || 0,
+      other_deductions: record.other_deductions || 0,
+      remarks: record.remarks || ''
+    })
+    setShowEditModal(true)
+  }
+
+  const handleDelete = async (record) => {
+    try {
+      setIsLoading(true)
+      const response = await payrollService.deletePayrollRecord(record._id)
+      if (response.success) {
+        alert(`Payroll record for ${record.employee_name} has been deleted`)
+        fetchPayrollRecords()
+      } else {
+        alert('Error: ' + response.message)
+      }
+    } catch (err) {
+      alert('Failed to delete payroll: ' + (err.response?.data?.detail || err.message))
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleApprove = (record) => {
     setSelectedRecord(record)
     setShowApprovalModal(true)
@@ -112,6 +143,22 @@ function HRPayrollPage() {
       }
     } catch (err) {
       alert('Failed to process payment')
+    }
+  }
+
+  const handleEditSubmit = async () => {
+    try {
+      const response = await payrollService.updatePayrollRecord(selectedRecord._id, editFormData)
+      if (response.success) {
+        alert('Payroll updated successfully')
+        fetchPayrollRecords()
+        setShowEditModal(false)
+        setSelectedRecord(null)
+      } else {
+        alert('Error: ' + response.message)
+      }
+    } catch (err) {
+      alert('Failed to update payroll')
     }
   }
 
@@ -284,10 +331,112 @@ function HRPayrollPage() {
       <PayrollTable
         payrollRecords={payrollRecords}
         onView={handleViewRecord}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
         onApprove={handleApprove}
         onProcessPayment={handleProcessPayment}
         onStatusChange={handleStatusChange}
       />
+
+      {/* Edit Modal */}
+      {showEditModal && selectedRecord && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto">
+            <h3 className="text-lg font-bold text-neutral-800 mb-4">Edit Payroll</h3>
+            <p className="text-neutral-600 mb-4">
+              Editing payroll for <strong>{selectedRecord.employee_name}</strong> - {new Date(selectedRecord.year, selectedRecord.month - 1).toLocaleString('default', { month: 'long' })} {selectedRecord.year}
+            </p>
+            
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">
+                    Overtime Hours
+                  </label>
+                  <input
+                    type="number"
+                    value={editFormData.overtime_hours}
+                    onChange={(e) => setEditFormData({...editFormData, overtime_hours: parseFloat(e.target.value) || 0})}
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    min="0"
+                    step="0.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">
+                    Overtime Amount (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={editFormData.overtime_amount}
+                    onChange={(e) => setEditFormData({...editFormData, overtime_amount: parseFloat(e.target.value) || 0})}
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    min="0"
+                  />
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">
+                    Other Allowances (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={editFormData.other_allowances}
+                    onChange={(e) => setEditFormData({...editFormData, other_allowances: parseFloat(e.target.value) || 0})}
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-neutral-700 mb-1">
+                    Other Deductions (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={editFormData.other_deductions}
+                    onChange={(e) => setEditFormData({...editFormData, other_deductions: parseFloat(e.target.value) || 0})}
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    min="0"
+                  />
+                </div>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">
+                  Remarks
+                </label>
+                <textarea
+                  value={editFormData.remarks}
+                  onChange={(e) => setEditFormData({...editFormData, remarks: e.target.value})}
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  rows="3"
+                  placeholder="Optional remarks..."
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setShowEditModal(false)
+                  setSelectedRecord(null)
+                }}
+                className="px-4 py-2 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEditSubmit}
+                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+              >
+                Update Payroll
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Approval Modal */}
       {showApprovalModal && selectedRecord && (

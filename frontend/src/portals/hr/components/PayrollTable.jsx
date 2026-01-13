@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onStatusChange }) {
+function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onStatusChange, onEdit, onDelete }) {
   const [selectedMonth, setSelectedMonth] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('')
 
@@ -8,6 +8,14 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
     if (confirm(`Change ${record.employee_name}'s payroll status to ${newStatus}?`)) {
       if (onStatusChange) {
         onStatusChange(record, newStatus)
+      }
+    }
+  }
+
+  const handleDelete = (record) => {
+    if (confirm(`Are you sure you want to delete payroll for ${record.employee_name}?\n\nThis will also delete the associated payslip if generated.`)) {
+      if (onDelete) {
+        onDelete(record)
       }
     }
   }
@@ -134,10 +142,29 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => onView(record)}
-                        className="px-3 py-1 text-sm text-[#031e3e] hover:bg-[#031e3e]/10 rounded transition-colors"
+                        className="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                        title="View Details"
                       >
                         View
                       </button>
+                      {onEdit && (
+                        <button
+                          onClick={() => onEdit(record)}
+                          className="px-3 py-1 text-sm text-green-600 hover:bg-green-50 rounded transition-colors"
+                          title="Edit Payroll"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {onDelete && (
+                        <button
+                          onClick={() => handleDelete(record)}
+                          className="px-3 py-1 text-sm text-red-600 hover:bg-red-50 rounded transition-colors"
+                          title="Delete Payroll"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

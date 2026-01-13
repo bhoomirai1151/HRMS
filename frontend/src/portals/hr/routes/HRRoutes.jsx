@@ -15,6 +15,7 @@ import HRSalaryStructurePage from '../pages/HRSalaryStructurePage'
 import HRPayslipsPage from '../pages/HRPayslipsPage'
 import HRJobPostingsPage from '../pages/HRJobPostingsPage'
 import HRApplicationsPage from '../pages/HRApplicationsPage'
+import HRPerformancePage from '../pages/HRPerformancePage'
 
 function HRRoutes() {
   return (
@@ -34,6 +35,7 @@ function HRRoutes() {
         <Route path="payroll" element={<HRPayrollPage />} />
         <Route path="salary-structure" element={<HRSalaryStructurePage />} />
         <Route path="payslips" element={<HRPayslipsPage />} />
+        <Route path="performance" element={<HRPerformancePage />} />
         <Route path="job-postings" element={<HRJobPostingsPage />} />
         <Route path="applications" element={<HRApplicationsPage />} />
       </Route>

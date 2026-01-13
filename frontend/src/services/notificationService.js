@@ -28,7 +28,7 @@ export const notificationService = {
   async getNotifications(userId, unreadOnly = false) {
     try {
       const response = await fetch(
-        `${API_BASE_URL}/notifications/?user_id=${userId}&unread_only=${unreadOnly}`,
+        `${API_BASE_URL}/api/notifications/?user_id=${userId}&unread_only=${unreadOnly}`,
         {
           method: 'GET',
           headers: getAuthHeaders()
@@ -54,7 +54,7 @@ export const notificationService = {
   async getUnreadCount(userId) {
     try {
       const response = await fetch(
-        `${API_BASE_URL}/notifications/count?user_id=${userId}`,
+        `${API_BASE_URL}/api/notifications/count?user_id=${userId}`,
         {
           method: 'GET',
           headers: getAuthHeaders()
