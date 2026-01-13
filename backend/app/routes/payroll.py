@@ -253,6 +253,31 @@ async def update_payroll_record(
     
     return record
 
+@router.delete("/payroll/{record_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_payroll_record(
+    record_id: str,
+    service: PayrollService = Depends(get_payroll_service),
+    current_user: dict = Depends(get_current_user)
+):
+    """Delete payroll record (HR only)"""
+    if current_user.get("role") != "hr":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR can delete payroll records"
+        )
+    
+    # Check if record exists
+    record = await service.get_payroll_record(record_id)
+    if not record:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payroll record not found")
+    
+    # Delete the record
+    deleted = await service.delete_payroll_record(record_id)
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete payroll record")
+    
+    return None
+
 @router.post("/payroll/{record_id}/approve", response_model=PayrollRecord)
 async def approve_payroll(
     record_id: str,
@@ -314,6 +339,31 @@ async def get_payslip(
         )
     
     return payslip
+
+@router.get("/my-payslips", response_model=List[Payslip])
+async def get_my_payslips(
+    limit: int = 12,
+    service: PayrollService = Depends(get_payroll_service),
+    current_user: dict = Depends(get_current_user),
+    db = Depends(get_database)
+):
+    """Get payslips for currently logged-in employee"""
+    # Get user email from JWT
+    user_email = current_user.get("sub")  # Email is stored in 'sub' field
+    
+    # Find employee by email
+    employees_collection = db["employees"]
+    employee = await employees_collection.find_one({"email": user_email})
+    
+    if not employee:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Employee record not found"
+        )
+    
+    employee_id = str(employee["_id"])
+    payslips = await service.get_employee_payslips(employee_id, limit)
+    return payslips
 
 @router.get("/employees/{employee_id}/payslips", response_model=List[Payslip])
 async def get_employee_payslips(

@@ -221,18 +221,19 @@ class PayrollService:
         salary_ratio = working_days / attendance_data["days_in_month"]
         
         # Calculate leave deductions (unpaid leaves)
-        per_day_salary = salary_structure.net_salary / attendance_data["days_in_month"]
+        net_salary = salary_structure.net_salary
+        per_day_salary = net_salary / attendance_data["days_in_month"]
         leave_deductions = per_day_salary * attendance_data["unpaid_leaves"]
         
         # Calculate payable salary
-        payable_salary = salary_structure.net_salary - leave_deductions
+        payable_salary = net_salary - leave_deductions
         
         # Create payroll record
         payroll_data = {
             "employee_id": data.employee_id,
             "employee_name": employee.get("full_name", ""),
             "employee_email": employee.get("email", ""),
-            "salary_structure_id": str(salary_structure.id),
+            "salary_structure_id": str(salary_structure.id) if salary_structure.id else "",
             "month": data.month,
             "year": data.year,
             **attendance_data,
@@ -379,6 +380,15 @@ class PayrollService:
             )
         
         return await self.get_payroll_record(record_id)
+    
+    async def delete_payroll_record(self, record_id: str) -> bool:
+        """Delete payroll record and associated payslip"""
+        # Delete associated payslip if exists
+        await self.payslips.delete_one({"payroll_id": record_id})
+        
+        # Delete payroll record
+        result = await self.payroll_records.delete_one({"_id": ObjectId(record_id)})
+        return result.deleted_count > 0
     
     async def approve_payroll(
         self, record_id: str, approval: PayrollApproval, approved_by: str

@@ -2,14 +2,15 @@
 main.py - FastAPI Application Entry Point
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import logging
+import time
 
 from app.config import settings
 from app.database import database
-from app.routes import auth, hr, employee, candidate, notification, payroll
+from app.routes import auth, hr, employee, candidate, notification, payroll, performance
 
 
 # -------------------- Logging --------------------
@@ -67,6 +68,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# -------------------- Request Logging Middleware --------------------
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    print(f"\n{'='*60}")
+    print(f"🔵 REQUEST: {request.method} {request.url.path}")
+    print(f"{'='*60}")
+    
+    response = await call_next(request)
+    print(f"✅ STATUS: {response.status_code}")
+    print(f"{'='*60}\n")
+    return response
+
 
 # -------------------- Routers --------------------
 app.include_router(auth.router)
@@ -75,6 +88,7 @@ app.include_router(employee.router)
 app.include_router(candidate.router)
 app.include_router(notification.router)
 app.include_router(payroll.router)
+app.include_router(performance.router)
 
 
 # -------------------- Health --------------------
