@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Eye } from 'lucide-react'
 import payrollService from '../../../services/payrollService'
 
 function HRStatutoryCompliancePage() {
@@ -150,8 +151,11 @@ function HRStatutoryCompliancePage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <button className="px-3 py-1 text-sm text-[#031e3e] hover:bg-[#031e3e]/10 rounded transition-colors">
-                        View
+                      <button 
+                        className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors inline-flex items-center justify-center"
+                        title="View"
+                      >
+                        <Eye className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>

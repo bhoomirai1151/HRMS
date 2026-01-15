@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Eye } from 'lucide-react'
 import { hrService } from '../../../services/hrService'
 
 function HRPreJoiningPage() {
@@ -258,8 +259,11 @@ function HRPreJoiningPage() {
                           >
                             Move to Joining Day
                           </button>
-                          <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                            View
+                          <button 
+                            className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors inline-flex items-center justify-center"
+                            title="View"
+                          >
+                            <Eye className="w-4 h-4" />
                           </button>
                         </div>
                       </td>

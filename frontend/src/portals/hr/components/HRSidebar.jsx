@@ -23,7 +23,11 @@ function HRSidebar() {
     { 
       id: 'candidates', 
       label: 'Candidates', 
-      icon: 'user-check'
+      icon: 'user-check',
+      submenu: [
+        { id: 'candidates', label: 'All Candidates', path: '/hr/candidates' },
+        { id: 'candidates-onboarding', label: 'Onboarding Management', path: '/hr/candidates/onboarding' }
+      ]
     },
     { 
       id: 'onboarding', 
@@ -69,6 +73,11 @@ function HRSidebar() {
       id: 'applications', 
       label: 'Applications', 
       icon: 'file-text'
+    },
+    { 
+      id: 'offboarding', 
+      label: 'Exit & Offboarding', 
+      icon: 'log-out'
     },
   ]
 
@@ -177,7 +186,7 @@ function HRSidebar() {
             <polyline points="17 6 23 6 23 12"/>
           </svg>
         )
-      case 'logout':
+      case 'log-out':
         return (
           <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -246,18 +255,38 @@ function HRSidebar() {
                 {renderIcon(item.icon)}
                 <span className="text-sm">{item.label}</span>
               </button>
+              {item.submenu && (
+                <ul className="mt-1 ml-4 space-y-1">
+                  {item.submenu.map((subitem) => (
+                    <li key={subitem.id}>
+                      <button
+                        onClick={() => navigate(subitem.path)}
+                        className={`
+                          w-full text-sm px-3 py-2 rounded-lg transition-colors duration-200 text-left
+                          ${location.pathname === subitem.path
+                            ? 'bg-white/20 text-white font-medium'
+                            : 'text-white/70 hover:bg-white/10'
+                          }
+                        `}
+                      >
+                        {subitem.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
       </nav>
 
       {/* Logout Section */}
-      <div className="p-4 border-t border-white/10">
+      <div className="p-4 border-t border-white/10 bg-[#031e3e]">
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-600/20 hover:text-white transition-colors duration-200 text-left"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-500/30 hover:text-white transition-colors duration-200 text-left"
         >
-          {renderIcon('logout')}
+          {renderIcon('log-out')}
           <span className="text-sm">Logout</span>
         </button>
       </div>

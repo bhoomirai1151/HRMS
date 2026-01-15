@@ -6,6 +6,7 @@ import CandidateJobDetailsPage from '../pages/CandidateJobDetailsPage'
 import CandidateApplicationPage from '../pages/CandidateApplicationPage'
 import CandidateProfilePage from '../pages/CandidateProfilePage'
 import CandidateApplicationsPage from '../pages/CandidateApplicationsPage'
+import CandidateOnboardingPage from '../pages/CandidateOnboardingPage'
 
 function CandidateRoutes() {
   return (
@@ -18,7 +19,7 @@ function CandidateRoutes() {
         <Route path="apply/:id" element={<CandidateApplicationPage />} />
         <Route path="profile" element={<CandidateProfilePage />} />
         <Route path="applications" element={<CandidateApplicationsPage />} />
-      </Route>
+        <Route path="onboarding" element={<CandidateOnboardingPage />} />      </Route>
     </Routes>
   )
 }
