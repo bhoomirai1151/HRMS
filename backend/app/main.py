@@ -8,9 +8,19 @@ from contextlib import asynccontextmanager
 import logging
 import time
 
-from app.config import settings
-from app.database import database
-from app.routes import auth, hr, employee, candidate, notification, payroll, performance
+try:
+    from app.config import settings
+    from app.database import database
+    from app.routes import auth, hr, employee, candidate, notification, payroll, performance, offboarding
+except ImportError:
+    try:
+        from backend.app.config import settings
+        from backend.app.database import database
+        from backend.app.routes import auth, hr, employee, candidate, notification, payroll, performance, offboarding
+    except ImportError:
+        from app.config import settings
+        from app.database import database
+        from app.routes import auth, hr, employee, candidate, notification, payroll, performance, offboarding
 
 
 # -------------------- Logging --------------------
@@ -89,6 +99,7 @@ app.include_router(candidate.router)
 app.include_router(notification.router)
 app.include_router(payroll.router)
 app.include_router(performance.router)
+app.include_router(offboarding.router)
 
 
 # -------------------- Health --------------------

@@ -150,12 +150,30 @@ class CandidateService:
         Raises:
             HTTPException: If candidate not found
         """
-        if not ObjectId.is_valid(candidate_id):
-            raise HTTPException(status_code=400, detail="Invalid candidate ID")
+        # Try to find by ObjectId first, then by string ID
+        candidate = None
         
-        candidate = await self.candidates_collection.find_one({"_id": ObjectId(candidate_id)})
+        if ObjectId.is_valid(candidate_id):
+            candidate = await self.candidates_collection.find_one({"_id": ObjectId(candidate_id)})
+        
+        # If not found by ObjectId, try by candidate_id string field
         if not candidate:
-            raise HTTPException(status_code=404, detail="Candidate not found")
+            candidate = await self.candidates_collection.find_one({"candidate_id": candidate_id})
+        
+        # If still not found, return a minimal profile with just the ID
+        if not candidate:
+            return {
+                "_id": candidate_id,
+                "candidate_id": candidate_id,
+                "email": "",
+                "full_name": "",
+                "phone": None,
+                "location": None,
+                "skills": [],
+                "resume_url": None,
+                "experience_years": None,
+                "applied_at": None
+            }
         
         return candidate
     

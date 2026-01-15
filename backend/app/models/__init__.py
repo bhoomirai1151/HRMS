@@ -33,6 +33,17 @@ from .candidate import (
     CandidateProfileRequest,
     CandidateProfileResponse
 )
+from .offboarding import (
+    ResignationRequest,
+    ResignationResponse,
+    FinalSettlement,
+    FinalSettlementResponse,
+    ExperienceLetter,
+    ExperienceLetterResponse,
+    OffboardingChecklist,
+    OffboardingChecklistResponse,
+    OffboardingSummary
+)
 
 __all__ = [
     # User models
@@ -59,5 +70,15 @@ __all__ = [
     "JobApplicationResponse",
     "ApplicationStatusResponse",
     "CandidateProfileRequest",
-    "CandidateProfileResponse"
+    "CandidateProfileResponse",
+    # Offboarding models
+    "ResignationRequest",
+    "ResignationResponse",
+    "FinalSettlement",
+    "FinalSettlementResponse",
+    "ExperienceLetter",
+    "ExperienceLetterResponse",
+    "OffboardingChecklist",
+    "OffboardingChecklistResponse",
+    "OffboardingSummary"
 ]

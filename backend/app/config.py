@@ -7,6 +7,8 @@ Loads environment variables from .env file.
 
 from pydantic_settings import BaseSettings
 from typing import List
+import os
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -52,4 +54,11 @@ class Settings(BaseSettings):
         case_sensitive = False
 
 
-settings = Settings()
+# Try to load from .env in current directory or parent directory
+for env_path in [Path(".env"), Path("../.env"), Path("../../.env")]:
+    if env_path.exists():
+        settings = Settings(_env_file=env_path)
+        break
+else:
+    # If no .env found, try loading from environment variables
+    settings = Settings()
