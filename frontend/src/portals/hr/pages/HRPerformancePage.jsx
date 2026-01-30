@@ -55,16 +55,10 @@ function HRPerformancePage() {
   ]
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-800">Performance Management</h1>
-        <p className="text-neutral-600 mt-1">Track employee goals, conduct appraisals, and manage performance reviews</p>
-      </div>
-
+    <div className="p-8">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600">Total Goals</p>
@@ -76,7 +70,7 @@ function HRPerformancePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600">Completed Goals</p>
@@ -88,7 +82,7 @@ function HRPerformancePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600">Total Appraisals</p>
@@ -100,7 +94,7 @@ function HRPerformancePage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
+        <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600">Manager Reviews</p>
@@ -114,8 +108,8 @@ function HRPerformancePage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-lg border border-neutral-200">
-        <div className="border-b border-neutral-200">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm">
+        <div className="border-b border-neutral-100">
           <div className="flex">
             {tabs.map((tab) => (
               <button
@@ -123,7 +117,7 @@ function HRPerformancePage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-3 font-medium transition-colors border-b-2 ${
                   activeTab === tab.id
-                    ? 'border-[#031e3e] text-[#031e3e]'
+                    ? 'border-[#000116] text-[#000116]'
                     : 'border-transparent text-neutral-600 hover:text-neutral-800 hover:border-neutral-300'
                 }`}
               >

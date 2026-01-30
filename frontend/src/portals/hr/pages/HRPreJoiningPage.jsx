@@ -115,13 +115,13 @@ function HRPreJoiningPage() {
                 <path d="M19 12H5M12 19l-7-7 7-7"/>
               </svg>
             </button>
-            <h1 className="text-2xl font-bold text-neutral-800">Pre-Joining Management</h1>
           </div>
           <p className="text-neutral-600">Manage candidates who have accepted offers and are preparing to join</p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="px-6 py-3 text-white rounded-lg hover:opacity-80 transition-colors font-medium"
+          style={{backgroundColor: '#000116'}}
         >
           + Add Candidate
         </button>
@@ -352,7 +352,8 @@ function HRPreJoiningPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                  className="flex-1 px-6 py-3 text-white rounded-lg hover:opacity-80 transition-colors font-medium"
+                  style={{backgroundColor: '#000116'}}
                 >
                   Add Candidate
                 </button>

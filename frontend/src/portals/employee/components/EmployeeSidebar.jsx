@@ -142,7 +142,7 @@ function EmployeeSidebar() {
   }
 
   return (
-    <div className="w-64 bg-[#031e3e] border-r border-neutral-100 h-screen flex flex-col">
+    <div className="w-64 bg-[#000116] border-r border-neutral-100 h-screen flex flex-col">
       {/* Logo Section */}
       <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
@@ -174,7 +174,7 @@ function EmployeeSidebar() {
                   w-full flex items-center gap-3 px-4 py-3 rounded-lg
                   transition-colors duration-200 text-left
                   ${currentPage === item.id
-                    ? 'bg-white/20 text-white font-medium' 
+                    ? 'bg-white/25 text-white font-semibold shadow-sm border border-white/30' 
                     : 'text-white/80 hover:bg-white/10'
                   }
                 `}

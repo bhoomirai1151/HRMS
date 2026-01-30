@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onStatusChange, onEdit, onDelete }) {
+function PayrollTable({ payrollRecords, searchQuery, onView, onApprove, onProcessPayment, onStatusChange, onEdit, onDelete }) {
   const [selectedMonth, setSelectedMonth] = useState('')
   const [selectedStatus, setSelectedStatus] = useState('')
 
@@ -18,6 +18,18 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
         onDelete(record)
       }
     }
+  }
+
+  // Function to highlight search text with light blue background and shadow
+  const highlightText = (text, query) => {
+    if (!query || !text) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-100 text-blue-900 font-medium px-2 py-0.5 rounded shadow-sm hover:shadow-md transition-shadow">{part}</span>
+        : part
+    )
   }
 
   const getStatusBadge = (status) => {
@@ -57,7 +69,7 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
         <select
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
-          className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+          className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
         >
           <option value="">All Months</option>
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => (
@@ -68,7 +80,7 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
         <select
           value={selectedStatus}
           onChange={(e) => setSelectedStatus(e.target.value)}
-          className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+          className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
         >
           <option value="">All Status</option>
           <option value="draft">Draft</option>
@@ -106,8 +118,8 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
                 <tr key={record._id} className="hover:bg-neutral-50 transition-colors">
                   <td className="px-4 py-3">
                     <div>
-                      <p className="font-medium text-neutral-800">{record.employee_name}</p>
-                      <p className="text-xs text-neutral-500">{record.employee_email}</p>
+                      <p className="font-medium text-neutral-800">{highlightText(record.employee_name, searchQuery)}</p>
+                      <p className="text-xs text-neutral-500">{highlightText(record.employee_email, searchQuery)}</p>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-neutral-700">
@@ -122,14 +134,14 @@ function PayrollTable({ payrollRecords, onView, onApprove, onProcessPayment, onS
                   <td className="px-4 py-3 text-right font-medium text-red-600">
                     {formatCurrency(record.total_deductions)}
                   </td>
-                  <td className="px-4 py-3 text-right font-bold text-[#031e3e]">
+                  <td className="px-4 py-3 text-right font-bold text-[#000116]">
                     {formatCurrency(record.payable_salary)}
                   </td>
                   <td className="px-4 py-3 text-center">
                     <select
                       value={record.status}
                       onChange={(e) => handleStatusChange(record, e.target.value)}
-                      className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusBadge(record.status)} cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#031e3e]`}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusBadge(record.status)} cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#000116]`}
                     >
                       <option value="draft">Draft</option>
                       <option value="pending">Pending</option>

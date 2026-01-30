@@ -21,6 +21,8 @@ import HROffboardingPage from '../pages/HROffboardingPage'
 import HRResignationPage from '../pages/HRResignationPage'
 import HRFinalSettlementPage from '../pages/HRFinalSettlementPage'
 import HRExperienceLetterPage from '../pages/HRExperienceLetterPage'
+import HRProfilePage from '../pages/HRProfilePage'
+import HRSettingsPage from '../pages/HRSettingsPage'
 
 function HRRoutes() {
   return (
@@ -31,6 +33,7 @@ function HRRoutes() {
         <Route path="employees" element={<HREmployeesPage />} />
         <Route path="employees/:id" element={<HREmployeeProfilePage />} />
         <Route path="candidates" element={<HRCandidatesPage />} />
+        <Route path="candidates/:id" element={<HREmployeeProfilePage />} />
         <Route path="candidates/onboarding" element={<HRCandidateOnboardingPage />} />
         <Route path="onboarding" element={<HROnboardingPage />} />
         <Route path="onboarding/pre-joining" element={<HRPreJoiningPage />} />
@@ -48,6 +51,8 @@ function HRRoutes() {
         <Route path="resignation" element={<HRResignationPage />} />
         <Route path="settlement" element={<HRFinalSettlementPage />} />
         <Route path="experience-letter" element={<HRExperienceLetterPage />} />
+        <Route path="profile" element={<HRProfilePage />} />
+        <Route path="settings" element={<HRSettingsPage />} />
       </Route>
     </Routes>
   )

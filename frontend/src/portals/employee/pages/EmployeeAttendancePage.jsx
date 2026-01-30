@@ -73,18 +73,34 @@ function EmployeeAttendancePage() {
   const handleCheckIn = async () => {
     if (isCheckingIn) return
     
+    // Validation checks
+    if (!user) {
+      alert('User not found. Please log in again.')
+      return
+    }
+    
+    if (!user._id) {
+      alert('User ID not found. Please log out and log back in.')
+      return
+    }
+    
     try {
       setIsCheckingIn(true)
       const today = new Date().toISOString().split('T')[0]
       
       if (todayAttendance && todayAttendance.check_in) {
         // Check out
+        const checkOutTime = new Date().toISOString()
+        console.log('Sending check-out:', { employee_id: user._id, date: today, status: 'present', check_out: checkOutTime })
+        
         const response = await employeeService.recordAttendance({
           employee_id: user._id,
           date: today,
           status: 'present',
-          check_out: new Date().toISOString()
+          check_out: checkOutTime
         })
+        
+        console.log('Check-out response:', response)
         
         if (response.success) {
           alert('Checked out successfully!')
@@ -98,15 +114,24 @@ function EmployeeAttendancePage() {
             const todayRecord = attendanceData.find(record => record.date.split('T')[0] === today)
             setTodayAttendance(todayRecord)
           }
+        } else {
+          const errorMsg = response.message || 'Please try again.'
+          console.error('Check-out failed:', response)
+          alert(`Failed to check out: ${errorMsg}`)
         }
       } else {
         // Check in
+        const checkInTime = new Date().toISOString()
+        console.log('Sending check-in:', { employee_id: user._id, date: today, status: 'present', check_in: checkInTime })
+        
         const response = await employeeService.recordAttendance({
           employee_id: user._id,
           date: today,
           status: 'present',
-          check_in: new Date().toISOString()
+          check_in: checkInTime
         })
+        
+        console.log('Check-in response:', response)
         
         if (response.success) {
           alert('Checked in successfully!')
@@ -120,11 +145,16 @@ function EmployeeAttendancePage() {
             const todayRecord = attendanceData.find(record => record.date.split('T')[0] === today)
             setTodayAttendance(todayRecord)
           }
+        } else {
+          const errorMsg = response.message || 'Please try again.'
+          console.error('Check-in failed:', response)
+          alert(`Failed to check in: ${errorMsg}`)
         }
       }
     } catch (error) {
       console.error('Failed to record attendance:', error)
-      alert('Failed to record attendance. Please try again.')
+      const errorMessage = error.message || error.toString()
+      alert(`Failed to record attendance: ${errorMessage}`)
     } finally {
       setIsCheckingIn(false)
     }

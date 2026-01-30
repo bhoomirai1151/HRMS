@@ -234,7 +234,7 @@ function EmployeeProfilePage() {
 
               {/* Save/Cancel Buttons */}
               <div className="border-t border-neutral-100 pt-6 mt-6 flex gap-4">
-                <button type="submit" className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors">
+                <button type="submit" className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors">
                   Save Changes
                 </button>
                 <button type="button" onClick={handleCancelEdit} className="px-6 py-2 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors">
@@ -269,7 +269,7 @@ function EmployeeProfilePage() {
 
               {/* Action Buttons */}
               <div className="border-t border-neutral-100 pt-6 mt-6 flex gap-4">
-                <button onClick={handleEditClick} className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors">
+                <button onClick={handleEditClick} className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors">
                   Edit Profile
                 </button>
                 <button onClick={() => setIsChangingPassword(true)} className="px-6 py-2 border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50 transition-colors">
@@ -319,7 +319,7 @@ function EmployeeProfilePage() {
                   />
                 </div>
                 <div className="flex gap-4 pt-4">
-                  <button type="submit" className="flex-1 px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors">
+                  <button type="submit" className="flex-1 px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors">
                     Change Password
                   </button>
                   <button 

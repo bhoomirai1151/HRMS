@@ -62,7 +62,6 @@ function HRJoiningDayPage() {
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-neutral-800">Joining Day Management</h1>
         </div>
         <p className="text-neutral-600">Track employees joining today and manage their first-day experience</p>
       </div>

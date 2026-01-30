@@ -28,13 +28,17 @@ function EmployeeHeader() {
   }, [user])
   
   const getPageTitle = () => {
-    const path = location.pathname.split('/').pop()
+    const path = location.pathname
     const titles = {
-      'dashboard': 'My Dashboard',
-      'profile': 'My Profile',
-      'leaves': 'Leaves',
-      'attendance': 'Attendance',
-      'documents': 'Documents'
+      '/employee/dashboard': 'My Dashboard',
+      '/employee/profile': 'My Profile',
+      '/employee/leaves': 'Leaves',
+      '/employee/attendance': 'Attendance',
+      '/employee/documents': 'Documents',
+      '/employee/onboarding': 'My Onboarding Journey',
+      '/employee/payslips': 'My Payslips',
+      '/employee/performance': 'My Performance',
+      '/employee/resignation': 'Exit & Offboarding'
     }
     return titles[path] || 'Dashboard'
   }

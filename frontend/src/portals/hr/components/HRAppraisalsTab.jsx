@@ -97,7 +97,7 @@ function HRAppraisalsTab({ onUpdate }) {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
@@ -108,7 +108,7 @@ function HRAppraisalsTab({ onUpdate }) {
       <div className="flex items-center justify-end">
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2"
         >
           <span>+</span>
           Create Appraisal
@@ -187,7 +187,7 @@ function HRAppraisalsTab({ onUpdate }) {
                 <select
                   value={formData.employee_id}
                   onChange={(e) => setFormData({...formData, employee_id: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   required
                 >
                   <option value="">Select Employee</option>
@@ -203,7 +203,7 @@ function HRAppraisalsTab({ onUpdate }) {
                   type="text"
                   value={formData.appraisal_period}
                   onChange={(e) => setFormData({...formData, appraisal_period: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   placeholder="e.g., Q1 2026, Annual 2025"
                   required
                 />
@@ -214,7 +214,7 @@ function HRAppraisalsTab({ onUpdate }) {
                 <select
                   value={formData.review_type}
                   onChange={(e) => setFormData({...formData, review_type: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                 >
                   <option value="quarterly">Quarterly</option>
                   <option value="half_yearly">Half Yearly</option>
@@ -229,7 +229,7 @@ function HRAppraisalsTab({ onUpdate }) {
                   type="date"
                   value={formData.review_date}
                   onChange={(e) => setFormData({...formData, review_date: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   required
                 />
               </div>
@@ -247,7 +247,7 @@ function HRAppraisalsTab({ onUpdate }) {
               </button>
               <button
                 onClick={handleCreate}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Create Appraisal
               </button>

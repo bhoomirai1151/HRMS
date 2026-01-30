@@ -58,7 +58,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="full_name"
           value={formData.full_name}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.full_name ? 'border-red-500' : 'border-neutral-300'
           }`}
           placeholder="John Doe"
@@ -76,7 +76,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="email"
           value={formData.email}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.email ? 'border-red-500' : 'border-neutral-300'
           }`}
           placeholder="john.doe@company.com"
@@ -94,7 +94,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="phone"
           value={formData.phone}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.phone ? 'border-red-500' : 'border-neutral-300'
           }`}
           placeholder="9876543210"
@@ -112,7 +112,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="position"
           value={formData.position}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.position ? 'border-red-500' : 'border-neutral-300'
           }`}
           placeholder="Software Engineer"
@@ -129,7 +129,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="department"
           value={formData.department}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.department ? 'border-red-500' : 'border-neutral-300'
           }`}
         >
@@ -154,7 +154,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
           name="hire_date"
           value={formData.hire_date}
           onChange={handleChange}
-          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] ${
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] ${
             errors.hire_date ? 'border-red-500' : 'border-neutral-300'
           }`}
         />
@@ -165,7 +165,7 @@ function EmployeeForm({ onSubmit, onCancel, initialData = null }) {
       <div className="flex gap-3 pt-4">
         <button
           type="submit"
-          className="flex-1 px-4 py-2 bg-[#031e3e] text-white rounded-lg font-medium hover:bg-[#031e3e]/90 transition-colors"
+          className="flex-1 px-4 py-2 bg-[#000116] text-white rounded-lg font-medium hover:bg-[#000116]/90 transition-colors"
         >
           {initialData ? 'Update Employee' : 'Add Employee'}
         </button>

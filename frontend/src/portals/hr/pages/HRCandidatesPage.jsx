@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { hrService } from '../../../services/hrService'
 import { useNavigate } from 'react-router-dom'
+import { Eye, FileText } from 'lucide-react'
 
 function HRCandidatesPage() {
   const navigate = useNavigate()
@@ -46,14 +47,20 @@ function HRCandidatesPage() {
     return candidate.application_count || 0
   }
 
+  // Function to highlight search text with light blue background and shadow
+  const highlightText = (text, query) => {
+    if (!query || !text) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-100 text-blue-900 font-medium px-2 py-0.5 rounded shadow-sm hover:shadow-md transition-shadow">{part}</span>
+        : part
+    )
+  }
+
   return (
     <div className="p-8">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-neutral-800">Candidate Management</h1>
-        <p className="text-neutral-600 mt-1">Manage registered candidates and their profiles</p>
-      </div>
-
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-6">
@@ -187,13 +194,13 @@ function HRCandidatesPage() {
                           </span>
                         </div>
                         <div>
-                          <div className="text-sm font-medium text-neutral-800">{candidate.full_name || 'N/A'}</div>
+                          <div className="text-sm font-medium text-neutral-800">{highlightText(candidate.full_name || 'N/A', searchQuery)}</div>
                           <div className="text-xs text-neutral-500">ID: {candidate._id}</div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-neutral-600">{candidate.email || 'N/A'}</td>
-                    <td className="px-6 py-4 text-sm text-neutral-600">{candidate.phone || 'N/A'}</td>
+                    <td className="px-6 py-4 text-sm text-neutral-600">{highlightText(candidate.email || 'N/A', searchQuery)}</td>
+                    <td className="px-6 py-4 text-sm text-neutral-600">{highlightText(candidate.phone || 'N/A', searchQuery)}</td>
                     <td className="px-6 py-4 text-sm text-neutral-600">
                       {candidate.experience ? `${candidate.experience} years` : 'N/A'}
                     </td>
@@ -206,18 +213,20 @@ function HRCandidatesPage() {
                       {formatDate(candidate.created_at)}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex gap-2">
+                      <div className="flex gap-3">
                         <button
                           onClick={() => navigate(`/hr/candidates/${candidate._id}`)}
-                          className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          title="View Profile"
                         >
-                          View Profile
+                          <Eye className="w-5 h-5" />
                         </button>
                         <button
                           onClick={() => navigate('/hr/applications')}
-                          className="text-green-600 hover:text-green-700 text-sm font-medium"
+                          className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                          title="View Applications"
                         >
-                          Applications
+                          <FileText className="w-5 h-5" />
                         </button>
                       </div>
                     </td>

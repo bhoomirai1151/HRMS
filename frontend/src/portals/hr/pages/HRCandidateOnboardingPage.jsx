@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle, AlertCircle, File, User, DollarSign, Calendar } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
 
 const HRCandidateOnboardingPage = () => {
   const [candidates, setCandidates] = useState([]);
@@ -15,9 +16,8 @@ const HRCandidateOnboardingPage = () => {
   const fetchCandidates = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://127.0.0.1:8000/api/candidates', {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const response = await fetch(`${API_BASE_URL}/api/candidates`, {
+        headers: getAuthHeaders()
       });
       const data = await response.json();
       if (data.success) {
@@ -31,11 +31,10 @@ const HRCandidateOnboardingPage = () => {
 
   const fetchOnboardingDetails = async (candidateId) => {
     try {
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://127.0.0.1:8000/api/candidate/onboarding/summary?candidate_id=${candidateId}`,
+        `${API_BASE_URL}/api/candidate/onboarding/summary?candidate_id=${candidateId}`,
         {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       const data = await response.json();
@@ -55,12 +54,11 @@ const HRCandidateOnboardingPage = () => {
 
   const verifyDocument = async (documentId, candidateId) => {
     try {
-      const token = localStorage.getItem('access_token');
       await fetch(
-        `http://127.0.0.1:8000/api/hr/candidates/verify-document?doc_id=${documentId}&candidate_id=${candidateId}`,
+        `${API_BASE_URL}/api/hr/candidates/verify-document?doc_id=${documentId}&candidate_id=${candidateId}`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       fetchOnboardingDetails(candidateId);
@@ -71,12 +69,11 @@ const HRCandidateOnboardingPage = () => {
 
   const verifyBankDetails = async (candidateId) => {
     try {
-      const token = localStorage.getItem('access_token');
       await fetch(
-        `http://127.0.0.1:8000/api/hr/candidates/verify-bank-details?candidate_id=${candidateId}`,
+        `${API_BASE_URL}/api/hr/candidates/verify-bank-details?candidate_id=${candidateId}`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       fetchOnboardingDetails(candidateId);
@@ -92,12 +89,6 @@ const HRCandidateOnboardingPage = () => {
 
   return (
     <div className="p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Candidate Onboarding Management</h1>
-        <p className="text-gray-600">Manage and verify candidate onboarding documentation</p>
-      </div>
-
       {/* Candidates List */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">

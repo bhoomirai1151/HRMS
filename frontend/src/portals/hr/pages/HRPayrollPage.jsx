@@ -16,6 +16,7 @@ function HRPayrollPage() {
   const [showEditModal, setShowEditModal] = useState(false)
   const [selectedRecord, setSelectedRecord] = useState(null)
   const [editFormData, setEditFormData] = useState({})
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     fetchPayrollRecords()
@@ -221,63 +222,82 @@ function HRPayrollPage() {
     paid: payrollRecords.filter(r => r.status === 'paid').length
   }
 
+  // Function to highlight search text with light blue background and shadow
+  const highlightText = (text, query) => {
+    if (!query || !text) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-100 text-blue-900 font-medium px-2 py-0.5 rounded shadow-sm hover:shadow-md transition-shadow">{part}</span>
+        : part
+    )
+  }
+
+  // Filter payroll records based on search query
+  const filteredRecords = payrollRecords.filter(record => {
+    const search = searchQuery.toLowerCase()
+    return (
+      record.employee_name?.toLowerCase().includes(search) ||
+      record.employee_email?.toLowerCase().includes(search)
+    )
+  })
+
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="p-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-neutral-800">Payroll Management</h1>
-          <p className="text-neutral-600 mt-1">Manage employee salaries and payroll processing</p>
-        </div>
-        <div className="flex gap-3">
-          <select
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-            className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
-          >
-            {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-              <option key={m} value={m}>
-                {new Date(2024, m - 1).toLocaleString('default', { month: 'long' })}
-              </option>
-            ))}
-          </select>
-          <select
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-            className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
-          >
-            {[2024, 2025, 2026].map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-          <button
-            onClick={handleGeneratePayroll}
-            className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path d="M12 4v16m8-8H4"/>
-            </svg>
-            Generate Payroll
-          </button>
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex gap-3">
+            <select
+              value={selectedMonth}
+              onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
+              className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent text-sm"
+            >
+              {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                <option key={m} value={m}>
+                  {new Date(2024, m - 1).toLocaleString('default', { month: 'long' })}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+              className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent text-sm"
+            >
+              {[2024, 2025, 2026].map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+            <button
+              onClick={handleGeneratePayroll}
+              className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2 whitespace-nowrap"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path d="M12 4v16m8-8H4"/>
+              </svg>
+              Generate Payroll
+            </button>
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
           {error}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <PayrollStatsCard
           icon={
             <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -328,15 +348,36 @@ function HRPayrollPage() {
       </div>
 
       {/* Payroll Table */}
-      <PayrollTable
-        payrollRecords={payrollRecords}
-        onView={handleViewRecord}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onApprove={handleApprove}
-        onProcessPayment={handleProcessPayment}
-        onStatusChange={handleStatusChange}
-      />
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-100">
+        <div className="p-6 border-b border-neutral-100">
+          <h2 className="text-xl font-bold text-neutral-800">Payroll Records</h2>
+          <p className="text-sm text-neutral-600 mt-1">Manage and process payroll for employees</p>
+        </div>
+
+        {/* Search Bar */}
+        <div className="p-6 border-b border-neutral-100">
+          <input
+            type="text"
+            placeholder="Search by employee name or email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+          />
+        </div>
+
+        <div className="p-6">
+          <PayrollTable
+            payrollRecords={filteredRecords}
+            searchQuery={searchQuery}
+            onView={handleViewRecord}
+            onApprove={handleApprove}
+            onProcessPayment={handleProcessPayment}
+            onStatusChange={handleStatusChange}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
+        </div>
+      </div>
 
       {/* Edit Modal */}
       {showEditModal && selectedRecord && (
@@ -357,7 +398,7 @@ function HRPayrollPage() {
                     type="number"
                     value={editFormData.overtime_hours}
                     onChange={(e) => setEditFormData({...editFormData, overtime_hours: parseFloat(e.target.value) || 0})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     min="0"
                     step="0.5"
                   />
@@ -370,7 +411,7 @@ function HRPayrollPage() {
                     type="number"
                     value={editFormData.overtime_amount}
                     onChange={(e) => setEditFormData({...editFormData, overtime_amount: parseFloat(e.target.value) || 0})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     min="0"
                   />
                 </div>
@@ -385,7 +426,7 @@ function HRPayrollPage() {
                     type="number"
                     value={editFormData.other_allowances}
                     onChange={(e) => setEditFormData({...editFormData, other_allowances: parseFloat(e.target.value) || 0})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     min="0"
                   />
                 </div>
@@ -397,7 +438,7 @@ function HRPayrollPage() {
                     type="number"
                     value={editFormData.other_deductions}
                     onChange={(e) => setEditFormData({...editFormData, other_deductions: parseFloat(e.target.value) || 0})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     min="0"
                   />
                 </div>
@@ -410,7 +451,7 @@ function HRPayrollPage() {
                 <textarea
                   value={editFormData.remarks}
                   onChange={(e) => setEditFormData({...editFormData, remarks: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   rows="3"
                   placeholder="Optional remarks..."
                 />
@@ -429,7 +470,7 @@ function HRPayrollPage() {
               </button>
               <button
                 onClick={handleEditSubmit}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Update Payroll
               </button>
@@ -497,7 +538,7 @@ function HRPayrollPage() {
               </button>
               <button
                 onClick={confirmPayment}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Process Payment
               </button>

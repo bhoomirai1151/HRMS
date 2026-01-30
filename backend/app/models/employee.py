@@ -13,8 +13,10 @@ class AttendanceRequest(BaseModel):
     """Attendance recording request."""
     employee_id: str
     date: str
-    status: str = Field(..., pattern="^(present|absent|late)$")
+    status: str = Field(..., pattern="^(present|absent|late|half_day)$")
     notes: Optional[str] = None
+    check_in: Optional[str] = None  # ISO format datetime string
+    check_out: Optional[str] = None  # ISO format datetime string
 
 
 class AttendanceResponse(BaseModel):
@@ -24,6 +26,8 @@ class AttendanceResponse(BaseModel):
     date: str
     status: str
     notes: Optional[str] = None
+    check_in: Optional[str] = None
+    check_out: Optional[str] = None
     recorded_at: Optional[datetime] = None
 
 

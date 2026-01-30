@@ -67,7 +67,7 @@ function HRStatutoryCompliancePage() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
@@ -75,15 +75,11 @@ function HRStatutoryCompliancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-neutral-800">Statutory Compliance</h1>
-          <p className="text-neutral-600 mt-1">Track PF, ESI, PT, and TDS compliance</p>
-        </div>
+      <div className="flex items-center justify-end">
         <select
           value={selectedYear}
           onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-          className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+          className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
         >
           {[2024, 2025, 2026].map(y => (
             <option key={y} value={y}>{y}</option>
@@ -139,7 +135,7 @@ function HRStatutoryCompliancePage() {
                     <td className="px-4 py-3 text-right text-neutral-700">
                       {formatCurrency(record.tds_deducted)}
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-[#031e3e]">
+                    <td className="px-4 py-3 text-right font-bold text-[#000116]">
                       {formatCurrency(record.total_amount)}
                     </td>
                     <td className="px-4 py-3 text-neutral-700">
@@ -180,7 +176,7 @@ function HRStatutoryCompliancePage() {
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   exists
                     ? 'bg-neutral-100 text-neutral-400 cursor-not-allowed'
-                    : 'bg-[#031e3e] text-white hover:bg-[#031e3e]/90'
+                    : 'bg-[#000116] text-white hover:bg-[#000116]/90'
                 }`}
               >
                 {getMonthName(month)}

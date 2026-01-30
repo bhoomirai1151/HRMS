@@ -170,26 +170,20 @@ function HRPayslipsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-neutral-800">Payslips</h1>
-        <p className="text-neutral-600 mt-1">View and download employee payslips</p>
-      </div>
-
+    <div className="p-8">
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
           {error}
         </div>
       )}
 
       {/* Employee Selection */}
-      <div className="bg-white rounded-lg border border-neutral-200 p-4">
+      <div className="bg-white rounded-xl border border-neutral-100 p-6 mb-8 shadow-sm">
         <label className="block text-sm font-medium text-neutral-700 mb-2">Select Employee</label>
         <select
           value={selectedEmployee}
           onChange={(e) => setSelectedEmployee(e.target.value)}
-          className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent min-w-[300px]"
+          className="px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent min-w-[300px]"
         >
           <option value="">-- Select Employee --</option>
           {Array.isArray(employees) && employees.map(emp => (
@@ -203,7 +197,7 @@ function HRPayslipsPage() {
       {/* Payslips List */}
       {isLoading ? (
         <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
         </div>
       ) : selectedEmployee ? (
         payslips.length === 0 ? (
@@ -237,7 +231,7 @@ function HRPayslipsPage() {
                       e.stopPropagation()
                       handleDownloadPayslip(payslip)
                     }}
-                    className="p-2 text-[#031e3e] hover:bg-[#031e3e]/10 rounded-lg transition-colors"
+                    className="p-2 text-[#000116] hover:bg-[#000116]/10 rounded-lg transition-colors"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                       <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -256,7 +250,7 @@ function HRPayslipsPage() {
                   </div>
                   <div className="pt-2 border-t border-neutral-200 flex justify-between">
                     <span className="text-sm font-semibold text-neutral-800">Net Salary</span>
-                    <span className="font-bold text-[#031e3e]">{formatCurrency(payslip.net_salary)}</span>
+                    <span className="font-bold text-[#000116]">{formatCurrency(payslip.net_salary)}</span>
                   </div>
                 </div>
 
@@ -361,7 +355,7 @@ function HRPayslipsPage() {
               </div>
 
               {/* Net Salary */}
-              <div className="bg-[#031e3e] rounded-lg p-6 text-white">
+              <div className="bg-[#000116] rounded-lg p-6 text-white">
                 <div className="flex items-center justify-between">
                   <span className="text-lg font-semibold">Net Salary</span>
                   <span className="text-2xl font-bold">{formatCurrency(selectedPayslip.net_salary)}</span>
@@ -381,7 +375,7 @@ function HRPayslipsPage() {
             <div className="p-6 border-t border-neutral-200 flex justify-end gap-3 sticky bottom-0 bg-white">
               <button
                 onClick={() => handleDownloadPayslip(selectedPayslip)}
-                className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
+                className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>

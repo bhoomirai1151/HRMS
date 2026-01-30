@@ -12,7 +12,7 @@ function CandidateRoutes() {
   return (
     <Routes>
       <Route element={<CandidateLayout />}>
-        <Route index element={<Navigate to="jobs" replace />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<CandidateDashboardPage />} />
         <Route path="jobs" element={<CandidateJobsPage />} />
         <Route path="jobs/:id" element={<CandidateJobDetailsPage />} />

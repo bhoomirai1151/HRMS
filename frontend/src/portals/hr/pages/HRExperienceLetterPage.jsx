@@ -450,13 +450,6 @@ const HRExperienceLetterPage = () => {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <FileText className="text-blue-500" size={32} />
-          Experience Letter Management
-        </h1>
-      </div>
-
       <ExperienceLetterForm />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -49,26 +49,86 @@ class EmployeeService:
     
     async def record_attendance(self, employee_id: str, attendance_data: AttendanceRequest) -> dict:
         """
-        Record attendance.
+        Record attendance with check-in/check-out times.
         
         Args:
             employee_id: Employee ID
             attendance_data: Attendance information
             
         Returns:
-            dict: Created attendance record
+            dict: Created or updated attendance record
         """
-        attendance = {
-            "employee_id": ObjectId(employee_id),
-            "date": attendance_data.date,
+        from datetime import timedelta
+        
+        try:
+            # Convert employee_id to ObjectId
+            emp_obj_id = ObjectId(employee_id)
+        except Exception as e:
+            raise ValueError(f"Invalid employee_id format: {str(e)}")
+        
+        # Parse check_in and check_out if provided
+        check_in = None
+        check_out = None
+        
+        if attendance_data.check_in:
+            try:
+                check_in = datetime.fromisoformat(attendance_data.check_in.replace('Z', '+00:00'))
+            except Exception as e:
+                check_in = attendance_data.check_in
+        
+        if attendance_data.check_out:
+            try:
+                check_out = datetime.fromisoformat(attendance_data.check_out.replace('Z', '+00:00'))
+            except Exception as e:
+                check_out = attendance_data.check_out
+        
+        # Try to find existing record for the day
+        try:
+            date_obj = datetime.strptime(attendance_data.date, "%Y-%m-%d")
+        except Exception as e:
+            raise ValueError(f"Invalid date format. Expected YYYY-MM-DD, got: {attendance_data.date}")
+        
+        date_start = date_obj
+        date_end = date_obj + timedelta(days=1)
+        
+        existing = await self.attendance_collection.find_one({
+            "employee_id": emp_obj_id,
+            "date": {"$gte": date_start, "$lt": date_end}
+        })
+        
+        attendance_record = {
+            "employee_id": emp_obj_id,
+            "date": date_obj,
             "status": attendance_data.status,
-            "notes": attendance_data.notes,
+            "notes": attendance_data.notes or "",
+            "check_in": check_in,
+            "check_out": check_out,
             "recorded_at": datetime.utcnow()
         }
         
-        result = await self.attendance_collection.insert_one(attendance)
-        attendance["_id"] = result.inserted_id
-        return attendance
+        if existing:
+            # Update existing record - merge check_in/check_out
+            if check_in and not existing.get("check_in"):
+                attendance_record["check_in"] = check_in
+            elif existing.get("check_in"):
+                attendance_record["check_in"] = existing.get("check_in")
+            
+            if check_out:
+                attendance_record["check_out"] = check_out
+            elif existing.get("check_out"):
+                attendance_record["check_out"] = existing.get("check_out")
+            
+            await self.attendance_collection.update_one(
+                {"_id": existing["_id"]},
+                {"$set": attendance_record}
+            )
+            attendance_record["_id"] = existing["_id"]
+        else:
+            # Create new record
+            result = await self.attendance_collection.insert_one(attendance_record)
+            attendance_record["_id"] = result.inserted_id
+        
+        return attendance_record
     
     async def get_attendance_records(self, employee_id: str, skip: int = 0, limit: int = 30) -> tuple:
         """

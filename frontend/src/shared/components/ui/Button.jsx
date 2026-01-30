@@ -11,7 +11,7 @@ function Button({
   const baseStyles = 'font-medium transition-colors rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2'
   
   const variants = {
-    primary: 'bg-[#031e3e] text-white hover:bg-[#031e3e]/90 focus:ring-[#031e3e]',
+    primary: 'bg-[#000116] text-white hover:bg-[#000116]/90 focus:ring-[#000116]',
     secondary: 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 focus:ring-neutral-500',
     outline: 'border border-neutral-300 text-neutral-700 hover:bg-neutral-50 focus:ring-neutral-500',
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',

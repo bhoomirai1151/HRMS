@@ -106,24 +106,48 @@ async def record_attendance(
     db = Depends(get_database)
 ):
     """
-    Record attendance for current employee.
+    Record attendance for current employee with check-in/check-out times.
     
     Returns:
-        dict: Created attendance record
+        dict: Created or updated attendance record
     """
     try:
         service = EmployeeService(db)
         attendance = await service.record_attendance(
-            attendance_data.employee_id,  # Now requires employee_id in request body
+            attendance_data.employee_id,  # Requires employee_id in request body
             attendance_data
         )
+        
+        # Format check_in and check_out for response
+        check_in_formatted = None
+        check_out_formatted = None
+        
+        if attendance.get("check_in"):
+            try:
+                if hasattr(attendance["check_in"], 'isoformat'):
+                    check_in_formatted = attendance["check_in"].isoformat()
+                else:
+                    check_in_formatted = str(attendance["check_in"])
+            except:
+                check_in_formatted = attendance.get("check_in")
+        
+        if attendance.get("check_out"):
+            try:
+                if hasattr(attendance["check_out"], 'isoformat'):
+                    check_out_formatted = attendance["check_out"].isoformat()
+                else:
+                    check_out_formatted = str(attendance["check_out"])
+            except:
+                check_out_formatted = attendance.get("check_out")
         
         response = AttendanceResponse(
             _id=str(attendance["_id"]),
             employee_id=str(attendance["employee_id"]),
-            date=attendance["date"],
+            date=str(attendance.get("date", "")),
             status=attendance["status"],
             notes=attendance.get("notes"),
+            check_in=check_in_formatted,
+            check_out=check_out_formatted,
             recorded_at=attendance.get("recorded_at")
         )
         
@@ -131,10 +155,19 @@ async def record_attendance(
             message="Attendance recorded successfully",
             data=response.model_dump(by_alias=True)
         )
-    except Exception:
+    except ValueError as e:
+        logger.error(f"Validation error recording attendance: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid attendance data: {str(e)}"
+        )
+    except Exception as e:
+        import traceback
+        logger.error(f"Failed to record attendance: {str(e)}")
+        traceback.print_exc()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to record attendance"
+            detail=f"Failed to record attendance: {str(e)}"
         )
 
 

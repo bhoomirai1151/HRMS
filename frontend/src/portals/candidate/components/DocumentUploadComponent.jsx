@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, Check, X } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
 
 const DocumentUploadComponent = ({ 
   documentType, 
@@ -48,12 +49,11 @@ const DocumentUploadComponent = ({
       // In production, you would upload to a server or cloud storage
       const mockDocumentUrl = `/uploads/documents/${candidateId}-${documentType}-${Date.now()}.pdf`;
 
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://127.0.0.1:8000/api/candidate/onboarding/document/upload?candidate_id=${candidateId}&document_type=${documentType}&document_url=${mockDocumentUrl}&document_name=${file.name}`,
+        `${API_BASE_URL}/api/candidate/onboarding/document/upload?candidate_id=${candidateId}&document_type=${documentType}&document_url=${mockDocumentUrl}&document_name=${file.name}`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
 

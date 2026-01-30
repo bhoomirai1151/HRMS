@@ -193,7 +193,7 @@ function HRGoalsTab({ onUpdate }) {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
@@ -206,7 +206,7 @@ function HRGoalsTab({ onUpdate }) {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+            className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
           >
             <option value="">All Status</option>
             <option value="not_started">Not Started</option>
@@ -218,7 +218,7 @@ function HRGoalsTab({ onUpdate }) {
           <select
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+            className="px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
           >
             <option value="">All Priority</option>
             <option value="low">Low</option>
@@ -230,7 +230,7 @@ function HRGoalsTab({ onUpdate }) {
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2"
         >
           <span>+</span>
           Create Goal
@@ -296,7 +296,7 @@ function HRGoalsTab({ onUpdate }) {
                 <select
                   value={formData.employee_id}
                   onChange={(e) => setFormData({...formData, employee_id: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   required
                 >
                   <option value="">Select Employee</option>
@@ -312,7 +312,7 @@ function HRGoalsTab({ onUpdate }) {
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   placeholder="e.g., Increase sales by 20%"
                   required
                 />
@@ -323,7 +323,7 @@ function HRGoalsTab({ onUpdate }) {
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   rows="3"
                   required
                 />
@@ -335,7 +335,7 @@ function HRGoalsTab({ onUpdate }) {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({...formData, category: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   >
                     <option value="individual">Individual</option>
                     <option value="team">Team</option>
@@ -348,7 +348,7 @@ function HRGoalsTab({ onUpdate }) {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({...formData, priority: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -365,7 +365,7 @@ function HRGoalsTab({ onUpdate }) {
                     type="date"
                     value={formData.start_date}
                     onChange={(e) => setFormData({...formData, start_date: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     required
                   />
                 </div>
@@ -376,7 +376,7 @@ function HRGoalsTab({ onUpdate }) {
                     type="date"
                     value={formData.due_date}
                     onChange={(e) => setFormData({...formData, due_date: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     required
                   />
                 </div>
@@ -395,7 +395,7 @@ function HRGoalsTab({ onUpdate }) {
               </button>
               <button
                 onClick={handleCreate}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Create Goal
               </button>
@@ -417,7 +417,7 @@ function HRGoalsTab({ onUpdate }) {
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({...formData, title: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                 />
               </div>
 
@@ -426,7 +426,7 @@ function HRGoalsTab({ onUpdate }) {
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({...formData, description: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   rows="3"
                 />
               </div>
@@ -437,7 +437,7 @@ function HRGoalsTab({ onUpdate }) {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({...formData, status: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   >
                     <option value="not_started">Not Started</option>
                     <option value="in_progress">In Progress</option>
@@ -451,7 +451,7 @@ function HRGoalsTab({ onUpdate }) {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({...formData, priority: e.target.value})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -466,7 +466,7 @@ function HRGoalsTab({ onUpdate }) {
                     type="number"
                     value={formData.progress}
                     onChange={(e) => setFormData({...formData, progress: parseFloat(e.target.value)})}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                     min="0"
                     max="100"
                   />
@@ -478,7 +478,7 @@ function HRGoalsTab({ onUpdate }) {
                 <textarea
                   value={formData.notes || ''}
                   onChange={(e) => setFormData({...formData, notes: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   rows="2"
                   placeholder="Optional notes..."
                 />
@@ -497,7 +497,7 @@ function HRGoalsTab({ onUpdate }) {
               </button>
               <button
                 onClick={handleUpdate}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Update Goal
               </button>

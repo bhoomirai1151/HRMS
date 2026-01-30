@@ -15,7 +15,7 @@ function Input({
   const inputStyles = `w-full px-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 transition-colors ${
     error 
       ? 'border-red-300 focus:border-red-500 focus:ring-red-200' 
-      : 'border-neutral-200 focus:border-[#031e3e] focus:ring-[#031e3e]/20'
+      : 'border-neutral-200 focus:border-[#000116] focus:ring-[#000116]/20'
   } ${disabled ? 'bg-neutral-50 cursor-not-allowed' : 'bg-white'}`
 
   return (

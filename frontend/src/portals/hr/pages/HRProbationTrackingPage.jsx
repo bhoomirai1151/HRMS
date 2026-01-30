@@ -77,7 +77,6 @@ function HRProbationTrackingPage() {
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-neutral-800">Probation Tracking</h1>
         </div>
         <p className="text-neutral-600">Monitor employees on probation and track their performance</p>
       </div>

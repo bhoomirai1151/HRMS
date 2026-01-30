@@ -410,6 +410,72 @@ async def get_candidate_users(
         )
 
 
+@router.get("/candidate-users/{candidate_id}", response_model=dict)
+async def get_candidate_profile(
+    candidate_id: str,
+    db = Depends(get_database)
+):
+    """
+    Get a specific candidate profile by ID.
+    
+    Args:
+        candidate_id: The candidate user ID
+        db: Database instance
+        
+    Returns:
+        dict: Candidate profile details
+    """
+    try:
+        users_collection = db["users"]
+        applications_collection = db["job_applications"]
+        
+        # Get candidate user by ID
+        try:
+            user = await users_collection.find_one({
+                "_id": ObjectId(candidate_id),
+                "role": "candidate"
+            })
+        except Exception:
+            user = None
+        
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Candidate not found"
+            )
+        
+        # Count applications for this candidate
+        app_count = await applications_collection.count_documents({"candidate_id": user["_id"]})
+        
+        candidate_data = {
+            "_id": str(user["_id"]),
+            "full_name": user.get("full_name", ""),
+            "email": user.get("email", ""),
+            "phone": user.get("phone", ""),
+            "experience": user.get("experience", 0),
+            "skills": user.get("skills", ""),
+            "current_company": user.get("current_company", ""),
+            "cover_letter": user.get("cover_letter", ""),
+            "position": user.get("position", ""),
+            "application_count": app_count,
+            "status": user.get("status", "Active"),
+            "created_at": user.get("created_at", "").isoformat() if hasattr(user.get("created_at"), 'isoformat') else str(user.get("created_at", ""))
+        }
+        
+        return success_response(
+            message="Candidate profile retrieved successfully",
+            data=candidate_data
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to get candidate profile: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to retrieve candidate profile: {str(e)}"
+        )
+
+
 @router.get("/leave-requests", response_model=dict)
 async def get_leave_requests(
     status_filter: str = Query(None, alias="status"),
@@ -570,9 +636,23 @@ async def get_all_attendance(
     """
     try:
         attendance_collection = db["attendance"]
+        employees_collection = db["employees"]
         
-        # Simple query - no filtering
+        # Build query based on filters
         query = {}
+        if date:
+            # Filter by specific date (convert date string to datetime range)
+            from datetime import datetime, timedelta
+            try:
+                date_obj = datetime.strptime(date, "%Y-%m-%d")
+                date_start = date_obj
+                date_end = date_obj + timedelta(days=1)
+                query["date"] = {
+                    "$gte": date_start,
+                    "$lt": date_end
+                }
+            except ValueError:
+                pass
         
         # Get total count
         total = await attendance_collection.count_documents(query)
@@ -581,13 +661,34 @@ async def get_all_attendance(
         cursor = attendance_collection.find(query).skip(skip).limit(limit).sort("date", -1)
         attendance_records = await cursor.to_list(length=None)
         
-        # Format response - simpler version
+        # Format response with employee details
         formatted_records = []
         for rec in attendance_records:
+            # Get employee information
+            employee_id = rec.get("employee_id")
+            employee_data = {}
+            
+            if employee_id:
+                employee = await employees_collection.find_one(
+                    {"_id": employee_id},
+                    projection={"full_name": 1, "department": 1, "email": 1}
+                )
+                if employee:
+                    employee_data = {
+                        "_id": str(employee.get("_id", "")),
+                        "full_name": employee.get("full_name", "Unknown"),
+                        "department": employee.get("department", "N/A"),
+                        "email": employee.get("email", "")
+                    }
+                else:
+                    employee_data = rec.get("employee", {})
+            else:
+                employee_data = rec.get("employee", {})
+            
             formatted_rec = {
                 "_id": str(rec["_id"]),
                 "employee_id": str(rec.get("employee_id", "")),
-                "employee": rec.get("employee", {}),
+                "employee": employee_data,
                 "date": str(rec.get("date", "")),
                 "status": rec.get("status", ""),
                 "check_in": None,
@@ -1236,4 +1337,350 @@ async def update_application_status(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to update application status: {str(e)}"
+        )
+
+
+# ============= EMPLOYEE ACTIVITY INTEGRATION =============
+
+@router.get("/employee-activities")
+async def get_employee_activities(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db = Depends(get_database)
+):
+    """
+    Get all employee activities (leave requests, document uploads, onboarding updates, resignations, etc.)
+    
+    Args:
+        skip: Number of records to skip
+        limit: Maximum records to return
+        db: Database instance
+        
+    Returns:
+        dict: List of employee activities
+    """
+    try:
+        activities_collection = db["employee_activities"]
+        
+        # Aggregate activities from multiple sources
+        activities = []
+        
+        # Get leave requests
+        leave_collection = db["leave_requests"]
+        employees_collection = db["employees"]
+        
+        leave_requests = await leave_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "start_date": 1, "end_date": 1, "status": 1, "submitted_at": 1}
+        ).sort("submitted_at", -1).limit(20).to_list(20)
+        
+        for leave in leave_requests:
+            # Get employee name
+            employee = await employees_collection.find_one(
+                {"_id": leave.get("employee_id")},
+                projection={"full_name": 1}
+            )
+            employee_name = employee.get("full_name", "Unknown") if employee else "Unknown"
+            
+            activities.append({
+                "_id": str(leave.get("_id")),
+                "activity_type": "leave_request",
+                "employee_id": str(leave.get("employee_id")),
+                "employee_name": employee_name,
+                "description": f"Leave request from {leave.get('start_date', '')} to {leave.get('end_date', '')}",
+                "status": leave.get("status", "pending"),
+                "timestamp": leave.get("submitted_at") or leave.get("start_date")
+            })
+        
+        # Get resignation requests
+        resignation_collection = db["resignations"]
+        resignations = await resignation_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "resignation_date": 1, "status": 1, "notice_period": 1}
+        ).sort("resignation_date", -1).limit(20).to_list(20)
+        
+        for resignation in resignations:
+            # Get employee name
+            employee = await employees_collection.find_one(
+                {"_id": resignation.get("employee_id")},
+                projection={"full_name": 1}
+            )
+            employee_name = employee.get("full_name", "Unknown") if employee else "Unknown"
+            
+            activities.append({
+                "_id": str(resignation.get("_id")),
+                "activity_type": "resignation",
+                "employee_id": str(resignation.get("employee_id")),
+                "employee_name": employee_name,
+                "description": f"Resignation submitted on {resignation.get('resignation_date', '')} (Notice: {resignation.get('notice_period', 'N/A')} days)",
+                "status": resignation.get("status", "pending"),
+                "timestamp": resignation.get("resignation_date")
+            })
+        
+        # Get recent document uploads
+        documents_collection = db["documents"]
+        documents = await documents_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "uploaded_at": 1, "document_type": 1, "document_name": 1}
+        ).sort("uploaded_at", -1).limit(20).to_list(20)
+        
+        for doc in documents:
+            # Get employee name
+            employee = await employees_collection.find_one(
+                {"_id": doc.get("employee_id")},
+                projection={"full_name": 1}
+            )
+            employee_name = employee.get("full_name", "Unknown") if employee else "Unknown"
+            
+            activities.append({
+                "_id": str(doc.get("_id")),
+                "activity_type": "document_upload",
+                "employee_id": str(doc.get("employee_id")),
+                "employee_name": employee_name,
+                "description": f"Uploaded {doc.get('document_type', 'document')}: {doc.get('document_name', '')}",
+                "status": "completed",
+                "timestamp": doc.get("uploaded_at")
+            })
+        
+        # Get recent onboarding updates
+        onboarding_collection = db["onboarding"]
+        onboarding_records = await onboarding_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "task_name": 1, "status": 1, "updated_at": 1}
+        ).sort("updated_at", -1).limit(20).to_list(20)
+        
+        for onboarding in onboarding_records:
+            # Get employee name
+            employee = await employees_collection.find_one(
+                {"_id": onboarding.get("employee_id")},
+                projection={"full_name": 1}
+            )
+            employee_name = employee.get("full_name", "Unknown") if employee else "Unknown"
+            
+            activities.append({
+                "_id": str(onboarding.get("_id")),
+                "activity_type": "onboarding_update",
+                "employee_id": str(onboarding.get("employee_id")),
+                "employee_name": employee_name,
+                "description": f"Completed task: {onboarding.get('task_name', 'N/A')}",
+                "status": onboarding.get("status", "pending"),
+                "timestamp": onboarding.get("updated_at")
+            })
+        
+        # Sort by timestamp descending (handle both datetime and string timestamps)
+        from datetime import datetime
+        def get_sort_key(activity):
+            ts = activity.get("timestamp")
+            if ts is None:
+                return datetime.min
+            if isinstance(ts, str):
+                try:
+                    return datetime.fromisoformat(ts.replace('Z', '+00:00'))
+                except:
+                    return datetime.min
+            return ts
+        
+        activities.sort(key=get_sort_key, reverse=True)
+        
+        # Apply pagination
+        total = len(activities)
+        paginated = activities[skip:skip+limit]
+        
+        return success_response(
+            message="Employee activities fetched successfully",
+            data={
+                "activities": paginated,
+                "total": total,
+                "skip": skip,
+                "limit": limit
+            }
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch employee activities: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch employee activities: {str(e)}"
+        )
+
+
+@router.get("/employee-activities/leaves/pending")
+async def get_pending_leave_requests(
+    db = Depends(get_database)
+):
+    """
+    Get pending employee leave requests
+    
+    Args:
+        db: Database instance
+        
+    Returns:
+        dict: Pending leave requests
+    """
+    try:
+        leave_collection = db["leave_requests"]
+        leave_requests = await leave_collection.find(
+            {"status": "pending"},
+            projection={"_id": 1, "employee_id": 1, "employee_name": 1, "start_date": 1, "end_date": 1, "reason": 1, "created_at": 1}
+        ).sort("created_at", -1).to_list(100)
+        
+        return success_response(
+            message="Pending leave requests fetched",
+            data={
+                "leave_requests": [
+                    {
+                        "_id": str(lr.get("_id")),
+                        "employee_id": str(lr.get("employee_id")),
+                        "employee_name": lr.get("employee_name", ""),
+                        "start_date": lr.get("start_date"),
+                        "end_date": lr.get("end_date"),
+                        "reason": lr.get("reason", ""),
+                        "created_at": lr.get("created_at")
+                    }
+                    for lr in leave_requests
+                ]
+            }
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch pending leave requests: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch pending leave requests: {str(e)}"
+        )
+
+
+@router.get("/employee-activities/documents")
+async def get_recent_employee_documents(
+    limit: int = Query(10, ge=1, le=50),
+    db = Depends(get_database)
+):
+    """
+    Get recent employee document uploads
+    
+    Args:
+        limit: Number of recent records to return
+        db: Database instance
+        
+    Returns:
+        dict: Recent document uploads
+    """
+    try:
+        documents_collection = db["documents"]
+        documents = await documents_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "employee_name": 1, "document_type": 1, "document_name": 1, "uploaded_at": 1, "file_size": 1}
+        ).sort("uploaded_at", -1).limit(limit).to_list(limit)
+        
+        return success_response(
+            message="Recent employee documents fetched",
+            data={
+                "documents": [
+                    {
+                        "_id": str(doc.get("_id")),
+                        "employee_id": str(doc.get("employee_id")),
+                        "employee_name": doc.get("employee_name", ""),
+                        "document_type": doc.get("document_type", ""),
+                        "document_name": doc.get("document_name", ""),
+                        "file_size": doc.get("file_size"),
+                        "uploaded_at": doc.get("uploaded_at")
+                    }
+                    for doc in documents
+                ]
+            }
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch employee documents: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch employee documents: {str(e)}"
+        )
+
+
+@router.get("/employee-activities/onboarding")
+async def get_recent_onboarding_updates(
+    limit: int = Query(10, ge=1, le=50),
+    db = Depends(get_database)
+):
+    """
+    Get recent employee onboarding updates
+    
+    Args:
+        limit: Number of recent records to return
+        db: Database instance
+        
+    Returns:
+        dict: Recent onboarding updates
+    """
+    try:
+        onboarding_collection = db["onboarding"]
+        updates = await onboarding_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "employee_name": 1, "task_name": 1, "status": 1, "updated_at": 1}
+        ).sort("updated_at", -1).limit(limit).to_list(limit)
+        
+        return success_response(
+            message="Recent onboarding updates fetched",
+            data={
+                "updates": [
+                    {
+                        "_id": str(upd.get("_id")),
+                        "employee_id": str(upd.get("employee_id")),
+                        "employee_name": upd.get("employee_name", ""),
+                        "task_name": upd.get("task_name", ""),
+                        "status": upd.get("status", ""),
+                        "updated_at": upd.get("updated_at")
+                    }
+                    for upd in updates
+                ]
+            }
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch onboarding updates: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch onboarding updates: {str(e)}"
+        )
+
+
+@router.get("/employee-activities/resignations")
+async def get_employee_resignations(
+    db = Depends(get_database)
+):
+    """
+    Get employee resignation requests
+    
+    Args:
+        db: Database instance
+        
+    Returns:
+        dict: Resignation requests
+    """
+    try:
+        resignation_collection = db["resignations"]
+        resignations = await resignation_collection.find(
+            {},
+            projection={"_id": 1, "employee_id": 1, "employee_name": 1, "resignation_date": 1, "notice_period": 1, "status": 1, "reason": 1}
+        ).sort("resignation_date", -1).to_list(100)
+        
+        return success_response(
+            message="Employee resignations fetched",
+            data={
+                "resignations": [
+                    {
+                        "_id": str(res.get("_id")),
+                        "employee_id": str(res.get("employee_id")),
+                        "employee_name": res.get("employee_name", ""),
+                        "resignation_date": res.get("resignation_date"),
+                        "notice_period": res.get("notice_period"),
+                        "status": res.get("status", ""),
+                        "reason": res.get("reason", "")
+                    }
+                    for res in resignations
+                ]
+            }
+        )
+    except Exception as e:
+        logger.error(f"Failed to fetch resignations: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to fetch resignations: {str(e)}"
         )

@@ -6,7 +6,7 @@ function HRLeaveManagementPage() {
 
   return (
     <div className="p-8">
-          {/* Leave Stats Cards */}
+      {/* Leave Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {/* Casual Leave */}
             <div className="bg-white rounded-lg border border-neutral-200 p-6">
@@ -80,7 +80,7 @@ function HRLeaveManagementPage() {
               <h2 className="text-lg font-semibold text-neutral-800">Leave Requests</h2>
               <button 
                 onClick={() => setShowApplyModal(true)}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

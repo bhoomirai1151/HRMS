@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, CheckCircle, AlertCircle, Upload, DollarSign, Calendar, ClipboardCheck } from 'lucide-react';
 import DocumentUploadComponent from '../components/DocumentUploadComponent';
 import BankDetailsForm from '../components/BankDetailsForm';
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
 
 const CandidateOnboardingPage = () => {
   const [activeTab, setActiveTab] = useState('documents');
@@ -21,21 +22,10 @@ const CandidateOnboardingPage = () => {
   const fetchOnboardingSummary = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const url = `http://127.0.0.1:8000/api/candidate/onboarding/summary?candidate_id=${candidateId}`;
-      
-      console.log('Fetching from URL:', url);
-      console.log('Candidate ID:', candidateId);
-      console.log('Token exists:', !!token);
+      const url = `${API_BASE_URL}/api/candidate/onboarding/summary?candidate_id=${candidateId}`;
       
       const response = await fetch(url, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      
-      console.log('Response status:', response.status);
-      console.log('Response headers:', {
-        'content-type': response.headers.get('content-type'),
-        'content-length': response.headers.get('content-length')
+        headers: getAuthHeaders()
       });
       
       if (!response.ok) {
@@ -46,7 +36,6 @@ const CandidateOnboardingPage = () => {
       }
       
       const text = await response.text();
-      console.log('Response text:', text);
       
       if (!text) {
         console.error('API returned empty response');
@@ -54,7 +43,6 @@ const CandidateOnboardingPage = () => {
       }
       
       const data = JSON.parse(text);
-      console.log('Parsed data:', data);
       
       if (data.success) {
         setDocuments(data.data.documents || []);
@@ -72,12 +60,11 @@ const CandidateOnboardingPage = () => {
 
   const handlePolicyAcknowledge = async (policyType) => {
     try {
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://127.0.0.1:8000/api/candidate/onboarding/policy/acknowledge?candidate_id=${candidateId}&policy_type=${policyType}&acknowledged=true`,
+        `${API_BASE_URL}/api/candidate/onboarding/policy/acknowledge?candidate_id=${candidateId}&policy_type=${policyType}&acknowledged=true`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       const data = await response.json();
@@ -91,12 +78,11 @@ const CandidateOnboardingPage = () => {
 
   const handleJoiningAcknowledge = async () => {
     try {
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://localhost:8000/api/candidate/joining/acknowledge?candidate_id=${candidateId}&acknowledged=true`,
+        `${API_BASE_URL}/api/candidate/joining/acknowledge?candidate_id=${candidateId}&acknowledged=true`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       const data = await response.json();
@@ -125,42 +111,49 @@ const CandidateOnboardingPage = () => {
           <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
           <div>
             <h3 className="font-semibold text-blue-900">Required Documents</h3>
-            <p className="text-sm text-blue-800 mt-1">Please upload the following documents for verification</p>
+            <p className="text-sm text-blue-800 mt-1">Please upload the documents requested by HR</p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {['Aadhar', 'PAN', 'Passport'].map((docType) => {
-          const uploaded = documents.find(d => (d.document_type || d.doc_type || '').toLowerCase() === docType.toLowerCase());
-          return (
-            <div key={docType} className="border rounded-lg p-4">
-              <div className="flex items-center justify-between mb-4">
-                <span className="font-semibold text-gray-700">{docType}</span>
-                {uploaded ? (
-                  <CheckCircle className="w-5 h-5 text-green-600" />
+      {documents && documents.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {documents.map((doc) => {
+            const docType = doc.document_type || doc.doc_type || 'Document';
+            return (
+              <div key={doc._id || doc.id || docType} className="border rounded-lg p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-semibold text-gray-700">{docType}</span>
+                  {doc.uploaded_at || doc.upload_date ? (
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 text-yellow-600" />
+                  )}
+                </div>
+                
+                {doc.uploaded_at || doc.upload_date ? (
+                  <div className="text-sm text-green-600 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4" />
+                    Uploaded on {new Date(doc.uploaded_at || doc.upload_date).toLocaleDateString()}
+                    {(doc.verified || doc.status === 'verified') && <span className="text-green-700 font-medium ml-2">✓ Verified</span>}
+                  </div>
                 ) : (
-                  <AlertCircle className="w-5 h-5 text-yellow-600" />
+                  <DocumentUploadComponent
+                    documentType={docType}
+                    candidateId={candidateId}
+                    onUploadComplete={() => fetchOnboardingSummary()}
+                  />
                 )}
               </div>
-              
-              {uploaded ? (
-                <div className="text-sm text-green-600 flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4" />
-                  Uploaded on {new Date(uploaded.uploaded_at || uploaded.upload_date).toLocaleDateString()}
-                  {(uploaded.verified || uploaded.status === 'verified') && <span className="text-green-700 font-medium ml-2">✓ Verified</span>}
-                </div>
-              ) : (
-                <DocumentUploadComponent
-                  documentType={docType}
-                  candidateId={candidateId}
-                  onUploadComplete={() => fetchOnboardingSummary()}
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="border border-dashed border-gray-300 rounded-lg p-8 text-center">
+          <AlertCircle className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+          <p className="text-gray-600">HR hasn't requested any documents yet. Check back soon!</p>
+        </div>
+      )}
     </div>
   );
 
@@ -177,29 +170,24 @@ const CandidateOnboardingPage = () => {
         </div>
       </div>
 
-      <div className="space-y-3">
-        {[
-          { type: 'Code of Conduct', description: 'Company code of conduct and professional standards' },
-          { type: 'Confidentiality Agreement', description: 'Confidentiality and data protection agreement' },
-          { type: 'Data Protection Policy', description: 'GDPR and data protection policy' }
-        ].map((policy) => {
-          const acknowledged = policies.find(p => p.policy_type.toLowerCase() === policy.type.toLowerCase());
-          return (
+      {policies && policies.length > 0 ? (
+        <div className="space-y-3">
+          {policies.map((policy) => (
             <div
-              key={policy.type}
+              key={policy._id}
               className="border rounded-lg p-4 hover:shadow-md transition"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
-                  <h4 className="font-semibold text-gray-800">{policy.type}</h4>
-                  <p className="text-sm text-gray-600 mt-1">{policy.description}</p>
+                  <h4 className="font-semibold text-gray-800">{policy.policy_type}</h4>
+                  <p className="text-sm text-gray-600 mt-1">{policy.description || 'Important company policy'}</p>
                 </div>
                 <div className="flex-shrink-0">
-                  {acknowledged ? (
+                  {policy.acknowledged ? (
                     <CheckCircle className="w-5 h-5 text-green-600" />
                   ) : (
                     <button
-                      onClick={() => handlePolicyAcknowledge(policy.type)}
+                      onClick={() => handlePolicyAcknowledge(policy.policy_type)}
                       className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition"
                     >
                       Acknowledge
@@ -207,15 +195,20 @@ const CandidateOnboardingPage = () => {
                   )}
                 </div>
               </div>
-              {acknowledged && (
+              {policy.acknowledged && (
                 <p className="text-xs text-green-600 mt-2">
-                  ✓ Acknowledged on {new Date(acknowledged.acknowledged_at).toLocaleDateString()}
+                  ✓ Acknowledged on {new Date(policy.acknowledged_at).toLocaleDateString()}
                 </p>
               )}
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div className="border border-dashed border-gray-300 rounded-lg p-8 text-center">
+          <AlertCircle className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+          <p className="text-gray-600">No policies available yet. HR will send them soon.</p>
+        </div>
+      )}
     </div>
   );
 

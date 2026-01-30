@@ -94,7 +94,7 @@ function HRManagerReviewsTab({ onUpdate }) {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
@@ -105,7 +105,7 @@ function HRManagerReviewsTab({ onUpdate }) {
       <div className="flex items-center justify-end">
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors flex items-center gap-2"
         >
           <span>+</span>
           Create Review
@@ -184,7 +184,7 @@ function HRManagerReviewsTab({ onUpdate }) {
                 <select
                   value={formData.employee_id}
                   onChange={(e) => setFormData({...formData, employee_id: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   required
                 >
                   <option value="">Select Employee</option>
@@ -200,7 +200,7 @@ function HRManagerReviewsTab({ onUpdate }) {
                   type="text"
                   value={formData.review_period}
                   onChange={(e) => setFormData({...formData, review_period: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   placeholder="e.g., January 2026, Q1 2026"
                   required
                 />
@@ -212,7 +212,7 @@ function HRManagerReviewsTab({ onUpdate }) {
                   type="date"
                   value={formData.review_date}
                   onChange={(e) => setFormData({...formData, review_date: e.target.value})}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e]"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116]"
                   required
                 />
               </div>
@@ -230,7 +230,7 @@ function HRManagerReviewsTab({ onUpdate }) {
               </button>
               <button
                 onClick={handleCreate}
-                className="px-4 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="px-4 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
               >
                 Create Review
               </button>

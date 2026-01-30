@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, Clock, FileText, DollarSign, LogOut } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
 
 const HROffboardingPage = () => {
   const [activeTab, setActiveTab] = useState('resignations');
@@ -17,12 +18,8 @@ const HROffboardingPage = () => {
   const fetchResignations = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      console.log('Token:', token ? 'present' : 'missing');
-      const response = await fetch('http://localhost:8000/api/offboarding/resignations/all', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const response = await fetch(`${API_BASE_URL}/api/offboarding/resignations/all`, {
+        headers: getAuthHeaders()
       });
       if (response.ok) {
         const data = await response.json();
@@ -40,11 +37,8 @@ const HROffboardingPage = () => {
   const fetchSettlements = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8000/api/offboarding/settlements', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const response = await fetch(`${API_BASE_URL}/api/offboarding/settlements`, {
+        headers: getAuthHeaders()
       });
       if (response.ok) {
         const data = await response.json();
@@ -61,12 +55,9 @@ const HROffboardingPage = () => {
 
   const handleAcceptResignation = async (resignationId) => {
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(`http://127.0.0.1:8000/api/offboarding/resignation/${resignationId}/accept`, {
+      const response = await fetch(`${API_BASE_URL}/api/offboarding/resignation/${resignationId}/accept`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+        headers: getAuthHeaders()
       });
       if (response.ok) {
         fetchResignations();
@@ -86,14 +77,11 @@ const HROffboardingPage = () => {
     if (!reason) return;
 
     try {
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://127.0.0.1:8000/api/offboarding/resignation/${resignationId}/reject?reason=${encodeURIComponent(reason)}`,
+        `${API_BASE_URL}/api/offboarding/resignation/${resignationId}/reject?reason=${encodeURIComponent(reason)}`,
         {
           method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+          headers: getAuthHeaders()
         }
       );
       if (response.ok) {
@@ -344,13 +332,6 @@ const HROffboardingPage = () => {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <LogOut className="text-red-500" size={32} />
-          Exit & Offboarding Management
-        </h1>
-      </div>
-
       <StatsCards />
 
       <div className="bg-white rounded-lg shadow">

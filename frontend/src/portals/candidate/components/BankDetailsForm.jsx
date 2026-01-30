@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
+import { validators } from '../../../utils/validators';
+import { notification } from '../../../utils/notifications';
 
 const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
   const [formData, setFormData] = useState({
@@ -13,6 +16,7 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [existingData, setExistingData] = useState(null);
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     fetchBankDetails();
@@ -20,11 +24,10 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
 
   const fetchBankDetails = async () => {
     try {
-      const token = localStorage.getItem('access_token');
       const response = await fetch(
-        `http://127.0.0.1:8000/api/candidate/onboarding/bank-details?candidate_id=${candidateId}`,
+        `${API_BASE_URL}/api/candidate/onboarding/bank-details?candidate_id=${candidateId}`,
         {
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
       const data = await response.json();
@@ -50,19 +53,48 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
       ...prev,
       [name]: value
     }));
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: null
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Validate account holder name
+    const nameError = validators.required(formData.account_holder_name, 'Account holder name');
+    if (nameError) newErrors.account_holder_name = nameError;
+
+    // Validate bank name
+    const bankError = validators.required(formData.bank_name, 'Bank name');
+    if (bankError) newErrors.bank_name = bankError;
+
+    // Validate account number
+    const accountError = validators.accountNumber(formData.account_number);
+    if (accountError) newErrors.account_number = accountError;
+
+    // Validate IFSC code
+    const ifscError = validators.ifscCode(formData.ifsc_code);
+    if (ifscError) newErrors.ifsc_code = ifscError;
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.account_holder_name || !formData.bank_name || !formData.account_number || !formData.ifsc_code) {
-      setMessage({ type: 'error', text: 'Please fill in all required fields' });
+    if (!validateForm()) {
+      notification.error('Please fix the errors below');
       return;
     }
 
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
       const params = new URLSearchParams({
         candidate_id: candidateId,
         account_holder_name: formData.account_holder_name,
@@ -74,10 +106,10 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
       });
 
       const response = await fetch(
-        `http://127.0.0.1:8000/api/candidate/onboarding/bank-details?${params.toString()}`,
+        `${API_BASE_URL}/api/candidate/onboarding/bank-details?${params.toString()}`,
         {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: getAuthHeaders()
         }
       );
 
@@ -125,9 +157,14 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
           value={formData.account_holder_name}
           onChange={handleChange}
           disabled={existingData?.verified}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 ${
+            errors.account_holder_name ? 'border-red-500' : 'border-gray-300'
+          }`}
           placeholder="Full name as per bank records"
         />
+        {errors.account_holder_name && (
+          <p className="text-red-500 text-sm mt-1">{errors.account_holder_name}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -141,9 +178,14 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
             value={formData.bank_name}
             onChange={handleChange}
             disabled={existingData?.verified}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 ${
+              errors.bank_name ? 'border-red-500' : 'border-gray-300'
+            }`}
             placeholder="e.g., HDFC Bank"
           />
+          {errors.bank_name && (
+            <p className="text-red-500 text-sm mt-1">{errors.bank_name}</p>
+          )}
         </div>
 
         <div>
@@ -174,9 +216,14 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
           value={formData.account_number}
           onChange={handleChange}
           disabled={existingData?.verified}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+          className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 ${
+            errors.account_number ? 'border-red-500' : 'border-gray-300'
+          }`}
           placeholder="10-18 digit account number"
         />
+        {errors.account_number && (
+          <p className="text-red-500 text-sm mt-1">{errors.account_number}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -190,11 +237,16 @@ const BankDetailsForm = ({ candidateId, onSubmitComplete }) => {
             value={formData.ifsc_code}
             onChange={handleChange}
             disabled={existingData?.verified}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 ${
+              errors.ifsc_code ? 'border-red-500' : 'border-gray-300'
+            }`}
             placeholder="e.g., HDFC0000001"
             maxLength="11"
             style={{ textTransform: 'uppercase' }}
           />
+          {errors.ifsc_code && (
+            <p className="text-red-500 text-sm mt-1">{errors.ifsc_code}</p>
+          )}
         </div>
 
         <div>

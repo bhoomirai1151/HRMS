@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { AlertCircle, CheckCircle, Clock, Loader } from 'lucide-react'
 import { useAuth } from '../../../shared/hooks/useAuth'
+import { API_BASE_URL, getAuthHeaders } from '../../../config/api'
 
 function EmployeeResignationPage() {
   const { user } = useAuth()
@@ -25,11 +26,8 @@ function EmployeeResignationPage() {
   const fetchMyResignations = async () => {
     setLoading(true)
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://127.0.0.1:8000/api/offboarding/resignation/my-resignations', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      const response = await fetch(`${API_BASE_URL}/api/offboarding/resignation/my-resignations`, {
+        headers: getAuthHeaders()
       })
       const data = await response.json()
       if (data.success || response.ok) {
@@ -70,12 +68,11 @@ function EmployeeResignationPage() {
       console.log('Sending resignation payload:', payload)
       console.log('User info:', user)
 
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://127.0.0.1:8000/api/offboarding/resignation/submit', {
+      const response = await fetch(`${API_BASE_URL}/api/offboarding/resignation/submit`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          ...getAuthHeaders()
         },
         body: JSON.stringify(payload)
       })
@@ -135,12 +132,6 @@ function EmployeeResignationPage() {
   return (
     <div className="flex-1 bg-neutral-50 overflow-auto">
       <div className="max-w-6xl mx-auto p-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-neutral-900">Exit & Offboarding</h1>
-          <p className="text-neutral-600 mt-2">Submit your resignation and manage your exit process</p>
-        </div>
-
         {/* Tabs */}
         <div className="flex gap-4 mb-6 border-b border-neutral-200">
           <button

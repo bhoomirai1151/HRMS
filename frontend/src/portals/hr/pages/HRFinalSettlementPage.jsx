@@ -271,13 +271,6 @@ const HRFinalSettlementPage = () => {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <DollarSign className="text-green-500" size={32} />
-          Final Settlement Management
-        </h1>
-      </div>
-
       <SettlementCalculator />
 
       <div className="bg-white rounded-lg shadow">

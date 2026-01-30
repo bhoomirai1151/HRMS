@@ -1,6 +1,17 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../shared/hooks/useAuth'
 
+// Styles for hiding scrollbar
+const scrollbarHideStyle = `
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+`
+
 function HRSidebar() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -8,6 +19,15 @@ function HRSidebar() {
   
   // Determine current page from URL
   const currentPage = location.pathname.split('/').pop() || 'dashboard'
+  
+  // Function to check if menu item is active
+  const isMenuItemActive = (item) => {
+    if (item.path) {
+      return location.pathname === item.path
+    }
+    return currentPage === item.id
+  }
+  
   // Array of menu items with their properties
   const menuItems = [
     { 
@@ -23,16 +43,13 @@ function HRSidebar() {
     { 
       id: 'candidates', 
       label: 'Candidates', 
-      icon: 'user-check',
-      submenu: [
-        { id: 'candidates', label: 'All Candidates', path: '/hr/candidates' },
-        { id: 'candidates-onboarding', label: 'Onboarding Management', path: '/hr/candidates/onboarding' }
-      ]
+      icon: 'user-check'
     },
     { 
-      id: 'onboarding', 
-      label: 'Onboarding', 
-      icon: 'clipboard-check'
+      id: 'onboarding-management', 
+      label: 'Onboarding Management', 
+      icon: 'clipboard-check',
+      path: '/hr/candidates/onboarding'
     },
     { 
       id: 'attendance', 
@@ -209,18 +226,21 @@ function HRSidebar() {
   }
 
   return (
-    <div className="w-64 bg-[#031e3e] border-r border-neutral-100 h-screen flex flex-col">
+    <>
+      <style>{scrollbarHideStyle}</style>
+      <div className="w-75 border-r border-neutral-100 h-screen flex flex-col overflow-x-hidden" style={{backgroundColor: '#000116'}}>
       {/* Logo Section */}
       <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           {/* Logo icon */}
-          <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{backgroundColor: '#000116'}}>
             <svg 
-              className="w-5 h-5 text-blue-600" 
+              className="w-5 h-5" 
               viewBox="0 0 24 24" 
               fill="none" 
               stroke="currentColor" 
               strokeWidth="2"
+              style={{color: '#000116'}}
             >
               <path d="M12 2L2 7l10 5 10-5-10-5z"/>
               <path d="M2 17l10 5 10-5"/>
@@ -236,24 +256,25 @@ function HRSidebar() {
       </div>
 
       {/* Navigation Menu */}
-      <nav className="flex-1 p-4">
-        <ul className="space-y-1">
+      <nav className="flex-1 px-4 py-4 overflow-y-auto scrollbar-hide">
+        <ul className="space-y-2">
           {menuItems.map((item) => (
             <li key={item.id}>
               <button
-                onClick={() => handleNavigate(item.id)}
+                onClick={() => item.path ? navigate(item.path) : handleNavigate(item.id)}
                 className={`
-                  w-full flex items-center gap-3 px-4 py-3 rounded-lg
-                  transition-colors duration-200 text-left
-                 ${currentPage === item.id
-                  ? 'bg-white/20 text-white font-medium'
-                  : 'text-white/80 hover:bg-white/10'
-                 }
-
+                  w-full flex items-center gap-3 px-4 py-2.5 rounded-lg
+                  transition-all duration-200 text-left
+                  ${isMenuItemActive(item)
+                    ? 'bg-white/20 text-white font-semibold shadow-sm border border-white/20'
+                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  }
                 `}
               >
-                {renderIcon(item.icon)}
-                <span className="text-sm">{item.label}</span>
+                <span className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+                  {renderIcon(item.icon)}
+                </span>
+                <span className="text-sm font-medium flex-1">{item.label}</span>
               </button>
               {item.submenu && (
                 <ul className="mt-1 ml-4 space-y-1">
@@ -262,10 +283,10 @@ function HRSidebar() {
                       <button
                         onClick={() => navigate(subitem.path)}
                         className={`
-                          w-full text-sm px-3 py-2 rounded-lg transition-colors duration-200 text-left
+                          w-full text-sm px-3 py-2 rounded-lg transition-all duration-200 text-left
                           ${location.pathname === subitem.path
-                            ? 'bg-white/20 text-white font-medium'
-                            : 'text-white/70 hover:bg-white/10'
+                            ? 'bg-white/15 text-white font-semibold border border-white/10'
+                            : 'text-white/70 hover:bg-white/10 hover:text-white'
                           }
                         `}
                       >
@@ -281,16 +302,19 @@ function HRSidebar() {
       </nav>
 
       {/* Logout Section */}
-      <div className="p-4 border-t border-white/10 bg-[#031e3e]">
+      <div className="px-4 py-4 border-t border-white/10" style={{backgroundColor: '#000116'}}>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-500/30 hover:text-white transition-colors duration-200 text-left"
+          className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all duration-200 text-left"
         >
-          {renderIcon('log-out')}
-          <span className="text-sm">Logout</span>
+          <span className="flex-shrink-0 w-5 h-5 flex items-center justify-center">
+            {renderIcon('log-out')}
+          </span>
+          <span className="text-sm font-medium flex-1">Logout</span>
         </button>
       </div>
     </div>
+    </>
   )
 }
 

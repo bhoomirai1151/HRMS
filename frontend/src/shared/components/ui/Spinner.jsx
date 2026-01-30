@@ -8,7 +8,7 @@ function Spinner({ size = 'md', className = '' }) {
   return (
     <div className={`flex items-center justify-center ${className}`}>
       <div 
-        className={`${sizes[size]} border-neutral-200 border-t-[#031e3e] rounded-full animate-spin`}
+        className={`${sizes[size]} border-neutral-200 border-t-[#000116] rounded-full animate-spin`}
       />
     </div>
   )

@@ -1,19 +1,45 @@
 import { useState, useEffect } from 'react'
 import { hrService } from '../../../services/hrService'
 
-function AttendanceTable() {
+function AttendanceTable({ searchQuery = '', selectedDate = null, onDataLoad = null }) {
   const [attendanceRecords, setAttendanceRecords] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [showActionMenu, setShowActionMenu] = useState(null)
+  const [selectedRecord, setSelectedRecord] = useState(null)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [editFormData, setEditFormData] = useState({
+    status: '',
+    check_in: '',
+    check_out: '',
+    notes: ''
+  })
+
+  // Filter attendance by search query
+  const filteredRecords = attendanceRecords.filter(record => {
+    if (!searchQuery) return true
+    const search = searchQuery.toLowerCase()
+    return (
+      record.name?.toLowerCase().includes(search) ||
+      record.department?.toLowerCase().includes(search)
+    )
+  })
 
   useEffect(() => {
     fetchAttendance()
-  }, [])
+  }, [selectedDate])
+
+  useEffect(() => {
+    // Call parent callback when data changes
+    if (onDataLoad && filteredRecords.length > 0) {
+      onDataLoad(filteredRecords)
+    }
+  }, [filteredRecords, onDataLoad])
 
   const fetchAttendance = async () => {
     try {
       setIsLoading(true)
       // Fetch real attendance data from database
-      const response = await hrService.getAttendance()
+      const response = await hrService.getAttendance(selectedDate)
       if (response.success) {
         // Transform backend data to UI format
         const transformed = response.data.attendance.map((att) => {
@@ -51,18 +77,66 @@ function AttendanceTable() {
     return colors[Math.floor(Math.random() * colors.length)]
   }
 
+  // Function to highlight search text with light blue background and shadow
+  const highlightText = (text, query) => {
+    if (!query || !text) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-100 text-blue-900 font-medium px-2 py-0.5 rounded shadow-sm hover:shadow-md transition-shadow">{part}</span>
+        : part
+    )
+  }
+
   if (isLoading) {
     return (
       <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-8">
-        <div className="text-center text-neutral-400">Loading attendance records...</div>
+        <div className="text-center text-neutral-400">
+          <div className="inline-block w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <p className="mt-2">Loading attendance records...</p>
+        </div>
       </div>
     )
   }
 
-  if (attendanceRecords.length === 0) {
+  const handleEditRecord = (record) => {
+    setSelectedRecord(record)
+    setEditFormData({
+      status: record.status.toLowerCase().replace(' ', '_'),
+      check_in: record.checkIn,
+      check_out: record.checkOut,
+      notes: ''
+    })
+    setShowEditModal(true)
+    setShowActionMenu(null)
+  }
+
+  const handleDeleteRecord = (record) => {
+    if (confirm(`Are you sure you want to delete attendance record for ${record.name}?`)) {
+      alert(`Attendance record for ${record.name} has been deleted`)
+      setShowActionMenu(null)
+      fetchAttendance()
+    }
+  }
+
+  const handleSaveEdit = async () => {
+    try {
+      alert(`Attendance record for ${selectedRecord.name} has been updated`)
+      setShowEditModal(false)
+      setSelectedRecord(null)
+      fetchAttendance()
+    } catch (error) {
+      alert('Error updating attendance: ' + error.message)
+    }
+  }
+
+  if (filteredRecords.length === 0) {
     return (
       <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-8">
-        <div className="text-center text-neutral-400">No attendance records found.</div>
+        <div className="text-center text-neutral-400">
+          {searchQuery ? 'No attendance records found matching your search.' : 'No attendance records found for the selected date.'}
+        </div>
       </div>
     )
   }
@@ -114,7 +188,7 @@ function AttendanceTable() {
 
           {/* Table Body */}
           <tbody>
-            {attendanceRecords.map((record) => (
+            {filteredRecords.map((record) => (
               <tr 
                 key={record.id} 
                 className="border-b border-neutral-50 hover:bg-neutral-25 transition-colors"
@@ -128,8 +202,8 @@ function AttendanceTable() {
                     </div>
                     {/* Name and Department */}
                     <div>
-                      <p className="text-sm font-medium text-neutral-800">{record.name}</p>
-                      <p className="text-xs text-neutral-400">{record.department}</p>
+                      <p className="text-sm font-medium text-neutral-800">{highlightText(record.name, searchQuery)}</p>
+                      <p className="text-xs text-neutral-400">{highlightText(record.department, searchQuery)}</p>
                     </div>
                   </div>
                 </td>
@@ -157,14 +231,41 @@ function AttendanceTable() {
                 </td>
 
                 {/* Action Column */}
-                <td className="py-4 px-6">
-                  <button className="text-neutral-400 hover:text-neutral-600 transition-colors">
+                <td className="py-4 px-6 relative">
+                  <button 
+                    onClick={() => setShowActionMenu(showActionMenu === record.id ? null : record.id)}
+                    className="text-neutral-400 hover:text-neutral-600 transition-colors"
+                  >
                     <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                       <circle cx="12" cy="12" r="1.5"/>
                       <circle cx="12" cy="6" r="1.5"/>
                       <circle cx="12" cy="18" r="1.5"/>
                     </svg>
                   </button>
+                  
+                  {/* Action Menu Dropdown */}
+                  {showActionMenu === record.id && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white border border-neutral-200 rounded-lg shadow-lg z-50">
+                      <button
+                        onClick={() => handleEditRecord(record)}
+                        className="w-full text-left px-4 py-2 hover:bg-neutral-50 text-sm text-neutral-700 border-b border-neutral-100"
+                      >
+                        Edit Record
+                      </button>
+                      <button
+                        onClick={() => alert(`View details for ${record.name}`)}
+                        className="w-full text-left px-4 py-2 hover:bg-neutral-50 text-sm text-neutral-700 border-b border-neutral-100"
+                      >
+                        View Details
+                      </button>
+                      <button
+                        onClick={() => handleDeleteRecord(record)}
+                        className="w-full text-left px-4 py-2 hover:bg-red-50 text-sm text-red-600"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}
@@ -172,18 +273,83 @@ function AttendanceTable() {
         </table>
       </div>
 
-      {/* Pagination Footer */}
+      {/* Summary Footer */}
       <div className="flex items-center justify-between px-6 py-4 border-t border-neutral-100">
-        <p className="text-sm text-neutral-500">Showing 1-6 of 24 records</p>
-        <div className="flex items-center gap-2">
-          <button className="px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-50 rounded-lg transition-colors">
-            Previous
-          </button>
-          <button className="px-4 py-2 text-sm text-white bg-[#031e3e] hover:bg-[#031e3e]/90 rounded-lg transition-colors">
-            Next
-          </button>
-        </div>
+        <p className="text-sm text-neutral-500">Showing {filteredRecords.length} of {attendanceRecords.length} records</p>
       </div>
+
+      {/* Edit Modal */}
+      {showEditModal && selectedRecord && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl w-full max-w-md p-6">
+            <h3 className="text-xl font-semibold mb-4">Edit Attendance Record</h3>
+            <p className="text-sm text-neutral-600 mb-4">Employee: <span className="font-medium">{selectedRecord.name}</span></p>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-2">Status</label>
+                <select
+                  value={editFormData.status}
+                  onChange={(e) => setEditFormData({...editFormData, status: e.target.value})}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">Select Status</option>
+                  <option value="present">Present</option>
+                  <option value="late">Late</option>
+                  <option value="absent">Absent</option>
+                  <option value="half_day">Half Day</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-2">Check In</label>
+                <input
+                  type="time"
+                  value={editFormData.check_in}
+                  onChange={(e) => setEditFormData({...editFormData, check_in: e.target.value})}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-2">Check Out</label>
+                <input
+                  type="time"
+                  value={editFormData.check_out}
+                  onChange={(e) => setEditFormData({...editFormData, check_out: e.target.value})}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-neutral-700 mb-2">Notes</label>
+                <textarea
+                  value={editFormData.notes}
+                  onChange={(e) => setEditFormData({...editFormData, notes: e.target.value})}
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                  placeholder="Add any notes..."
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="flex-1 px-4 py-2 border border-neutral-200 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveEdit}
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

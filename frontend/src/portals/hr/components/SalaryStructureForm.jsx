@@ -97,7 +97,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                   name="employee_id"
                   value={formData.employee_id}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
                 >
                   <option value="">Select Employee</option>
                   {employees.map(emp => (
@@ -120,7 +120,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="effective_from"
                 value={formData.effective_from}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
               {errors.effective_from && <p className="text-red-500 text-sm mt-1">{errors.effective_from}</p>}
             </div>
@@ -144,7 +144,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="basic_salary"
                 value={formData.basic_salary}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
               {errors.basic_salary && <p className="text-red-500 text-sm mt-1">{errors.basic_salary}</p>}
             </div>
@@ -156,7 +156,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="hra"
                 value={formData.hra}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -167,7 +167,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="special_allowance"
                 value={formData.special_allowance}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -178,7 +178,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="transport_allowance"
                 value={formData.transport_allowance}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -189,7 +189,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="medical_allowance"
                 value={formData.medical_allowance}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -200,7 +200,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="other_allowances"
                 value={formData.other_allowances}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -221,7 +221,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="provident_fund"
                 value={formData.provident_fund}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -232,7 +232,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="professional_tax"
                 value={formData.professional_tax}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -243,7 +243,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="income_tax"
                 value={formData.income_tax}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -254,7 +254,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 name="other_deductions"
                 value={formData.other_deductions}
                 onChange={handleChange}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#031e3e] focus:border-transparent"
+                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#000116] focus:border-transparent"
               />
             </div>
 
@@ -271,7 +271,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
                 </div>
                 <div>
                   <p className="text-neutral-600 mb-1">Net Salary</p>
-                  <p className="text-xl font-bold text-[#031e3e]">{formatCurrency(calculateNet())}</p>
+                  <p className="text-xl font-bold text-[#000116]">{formatCurrency(calculateNet())}</p>
                 </div>
               </div>
             </div>
@@ -288,7 +288,7 @@ function SalaryStructureForm({ onSubmit, onCancel, initialData = null, employees
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+              className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
             >
               {initialData ? 'Update' : 'Create'} Salary Structure
             </button>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { hrService } from '../services/hrService'
 
-function EmployeeTable({ onNavigate }) {
+function EmployeeTable({ onNavigate, searchQuery = '' }) {
   const [employees, setEmployees] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -40,6 +40,29 @@ function EmployeeTable({ onNavigate }) {
   const getRandomColor = () => {
     const colors = ['bg-blue-500', 'bg-purple-500', 'bg-orange-500', 'bg-green-500', 'bg-red-500', 'bg-indigo-500']
     return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  // Filter employees based on search query
+  const filteredEmployees = employees.filter((employee) => {
+    const searchLower = searchQuery.toLowerCase()
+    return (
+      employee.name.toLowerCase().includes(searchLower) ||
+      employee.email.toLowerCase().includes(searchLower) ||
+      (employee.department && employee.department.toLowerCase().includes(searchLower)) ||
+      (employee.role && employee.role.toLowerCase().includes(searchLower))
+    )
+  })
+
+  // Function to highlight search text
+  const highlightText = (text, query) => {
+    if (!query) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-200 text-neutral-900 font-medium px-1 rounded">{part}</span>
+        : part
+    )
   }
 
   // Function to handle employee name click
@@ -93,7 +116,14 @@ function EmployeeTable({ onNavigate }) {
 
           {/* Table Body */}
           <tbody>
-            {employees.map((employee) => (
+            {filteredEmployees.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="py-8 px-6 text-center text-neutral-500">
+                  {searchQuery ? `No employees found matching "${searchQuery}"` : 'No employees available'}
+                </td>
+              </tr>
+            ) : (
+              filteredEmployees.map((employee) => (
               <tr 
                 key={employee.id} 
                 className="border-b border-neutral-50 hover:bg-neutral-25 transition-colors"
@@ -111,7 +141,7 @@ function EmployeeTable({ onNavigate }) {
                         onClick={() => handleEmployeeClick(employee.id)}
                         className="text-sm font-medium text-neutral-800 hover:text-primary transition-colors text-left"
                       >
-                        {employee.name}
+                        {highlightText(employee.name, searchQuery)}
                       </button>
                     </div>
                     {/* Email */}
@@ -121,12 +151,12 @@ function EmployeeTable({ onNavigate }) {
 
                 {/* Department Column */}
                 <td className="py-4 px-6">
-                  <span className="text-sm text-neutral-600">{employee.department}</span>
+                  <span className="text-sm text-neutral-600">{highlightText(employee.department, searchQuery)}</span>
                 </td>
 
                 {/* Role Column */}
                 <td className="py-4 px-6">
-                  <span className="text-sm text-neutral-600">{employee.role}</span>
+                  <span className="text-sm text-neutral-600">{highlightText(employee.role, searchQuery)}</span>
                 </td>
 
                 {/* Status Column */}
@@ -157,7 +187,8 @@ function EmployeeTable({ onNavigate }) {
                   </button>
                 </td>
               </tr>
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>

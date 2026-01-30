@@ -188,11 +188,6 @@ function EmployeePayslipsPage() {
 
   return (
     <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">My Payslips</h1>
-        <p className="text-gray-600 mt-1">View and download your salary payslips</p>
-      </div>
-
       {payslips.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-8 text-center">
           <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -77,7 +77,7 @@ function CandidateDashboardPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#031e3e]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#000116]"></div>
       </div>
     )
   }
@@ -96,7 +96,7 @@ function CandidateDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-[#031e3e] to-[#042e5e] rounded-lg p-6 text-white" style={{ boxShadow: '0 8px 20px -5px rgba(3, 30, 62, 0.12)' }}>
+      <div className="bg-gradient-to-r from-[#000116] to-[#042e5e] rounded-lg p-6 text-white" style={{ boxShadow: '0 8px 20px -5px rgba(3, 30, 62, 0.12)' }}>
         <h1 className="text-2xl font-bold mb-2">Welcome back, {user?.full_name || 'Candidate'}! 👋</h1>
         <p className="text-white/80">Track your job applications and explore new opportunities</p>
       </div>
@@ -108,7 +108,7 @@ function CandidateDashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600 font-medium">Total Applications</p>
-              <p className="text-3xl font-bold text-[#031e3e] mt-2">{totalApplications}</p>
+              <p className="text-3xl font-bold text-[#000116] mt-2">{totalApplications}</p>
             </div>
             <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
               <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -172,7 +172,7 @@ function CandidateDashboardPage() {
               <h2 className="text-lg font-semibold text-neutral-800">Recent Applications</h2>
               <button 
                 onClick={() => onNavigate('applications')}
-                className="text-sm text-[#031e3e] hover:text-[#031e3e]/80 font-medium"
+                className="text-sm text-[#000116] hover:text-[#000116]/80 font-medium"
               >
                 View All →
               </button>
@@ -189,7 +189,7 @@ function CandidateDashboardPage() {
                 <p className="text-neutral-600 mb-4">No applications yet</p>
                 <button 
                   onClick={() => onNavigate('jobs')} 
-                  className="px-6 py-2 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                  className="px-6 py-2 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
                 >
                   Browse Jobs
                 </button>
@@ -199,13 +199,13 @@ function CandidateDashboardPage() {
                 {recentApplications.map((app) => (
                   <div 
                     key={app._id} 
-                    className="p-4 border border-neutral-200 rounded-lg hover:border-[#031e3e] hover:shadow-sm transition-all cursor-pointer group" 
+                    className="p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:shadow-sm transition-all cursor-pointer group" 
                     onClick={() => onNavigate('applications')}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-neutral-800 group-hover:text-[#031e3e]">
+                          <h3 className="font-semibold text-neutral-800 group-hover:text-[#000116]">
                             {app.job?.title || 'Job Position'}
                           </h3>
                           <span className={`text-xs px-2 py-1 rounded ${getStatusBadge(app.status)}`}>
@@ -219,7 +219,7 @@ function CandidateDashboardPage() {
                           Applied {new Date(app.applied_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </p>
                       </div>
-                      <svg className="w-5 h-5 text-neutral-400 group-hover:text-[#031e3e] transition-colors" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-neutral-400 group-hover:text-[#000116] transition-colors" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path d="M9 5l7 7-7 7"/>
                       </svg>
                     </div>
@@ -240,7 +240,7 @@ function CandidateDashboardPage() {
             <div className="p-5 space-y-3">
               <button
                 onClick={() => onNavigate('jobs')}
-                className="w-full flex items-center gap-3 p-4 bg-[#031e3e] text-white rounded-lg hover:bg-[#031e3e]/90 transition-colors"
+                className="w-full flex items-center gap-3 p-4 bg-[#000116] text-white rounded-lg hover:bg-[#000116]/90 transition-colors"
                 style={{ boxShadow: '0 4px 12px rgba(3, 30, 62, 0.15)' }}
               >
                 <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
@@ -256,7 +256,7 @@ function CandidateDashboardPage() {
 
               <button
                 onClick={() => onNavigate('profile')}
-                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#031e3e] hover:bg-neutral-50 transition-colors"
+                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors"
               >
                 <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
                   <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -271,7 +271,7 @@ function CandidateDashboardPage() {
 
               <button
                 onClick={() => onNavigate('applications')}
-                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#031e3e] hover:bg-neutral-50 transition-colors"
+                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors"
               >
                 <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
                   <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">

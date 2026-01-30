@@ -73,6 +73,17 @@ export const employeeService = {
    */
   async recordAttendance(attendanceData) {
     try {
+      // Validate required fields
+      if (!attendanceData.employee_id) {
+        throw new Error('Employee ID is required')
+      }
+      if (!attendanceData.date) {
+        throw new Error('Date is required')
+      }
+      if (!attendanceData.status) {
+        throw new Error('Status is required')
+      }
+      
       const response = await fetch(`${API_BASE_URL}/employee/attendance`, {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -80,12 +91,31 @@ export const employeeService = {
       })
 
       if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.detail || 'Failed to record attendance')
+        let errorMessage = 'Failed to record attendance'
+        try {
+          const error = await response.json()
+          if (error.detail) {
+            errorMessage = error.detail
+          } else if (error.message) {
+            errorMessage = error.message
+          }
+        } catch (e) {
+          // Response was not JSON
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`
+        }
+        throw new Error(errorMessage)
       }
 
-      return await response.json()
+      const result = await response.json()
+      
+      // If response doesn't have success flag, check if it has data
+      if (!result.success && !result.data) {
+        throw new Error(result.message || 'Failed to record attendance')
+      }
+      
+      return result
     } catch (error) {
+      console.error('Attendance recording error:', error)
       throw error
     }
   },

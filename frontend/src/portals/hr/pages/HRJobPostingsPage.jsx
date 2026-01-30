@@ -6,6 +6,7 @@ function HRJobPostingsPage() {
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const [formData, setFormData] = useState({
     id: '',
     title: '',
@@ -77,17 +78,36 @@ function HRJobPostingsPage() {
     }
   }
 
+  // Filter job postings based on search query
+  const filteredPostings = jobPostings.filter(job => {
+    const search = searchQuery.toLowerCase()
+    return (
+      job.title?.toLowerCase().includes(search) ||
+      job.department?.toLowerCase().includes(search) ||
+      job.location?.toLowerCase().includes(search)
+    )
+  })
+
+  // Function to highlight search text with light blue background and shadow
+  const highlightText = (text, query) => {
+    if (!query || !text) return text
+    
+    const parts = text.split(new RegExp(`(${query})`, 'gi'))
+    return parts.map((part, index) => 
+      part.toLowerCase() === query.toLowerCase() 
+        ? <span key={index} className="bg-blue-100 text-blue-900 font-medium px-2 py-0.5 rounded shadow-sm hover:shadow-md transition-shadow">{part}</span>
+        : part
+    )
+  }
+
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-neutral-800">Job Postings</h1>
-          <p className="text-neutral-600 mt-1">Manage job openings and recruitment</p>
-        </div>
+      <div className="flex items-center justify-end mb-6">
         <button
           onClick={() => setShowCreateModal(true)}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="px-6 py-3 text-white rounded-lg hover:opacity-80 transition-colors font-medium"
+          style={{backgroundColor: '#000116'}}
         >
           + Create Job Posting
         </button>
@@ -144,6 +164,17 @@ function HRJobPostingsPage() {
         </div>
       </div>
 
+      {/* Search Bar */}
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-4 mb-6">
+        <input
+          type="text"
+          placeholder="Search job postings by title, department, or location..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+        />
+      </div>
+
       {/* Job Postings Table */}
       {loading ? (
         <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-12 text-center">
@@ -166,15 +197,15 @@ function HRJobPostingsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {jobPostings.map((job) => (
+                {filteredPostings.map((job) => (
                   <tr key={job._id} className="hover:bg-neutral-50">
                     <td className="px-6 py-4 text-sm font-medium text-neutral-800">{job.id}</td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-neutral-800">{job.title}</div>
+                      <div className="text-sm font-medium text-neutral-800">{highlightText(job.title, searchQuery)}</div>
                       <div className="text-xs text-neutral-500">{job.salary_range}</div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-neutral-600">{job.department}</td>
-                    <td className="px-6 py-4 text-sm text-neutral-600">{job.location}</td>
+                    <td className="px-6 py-4 text-sm text-neutral-600">{highlightText(job.department, searchQuery)}</td>
+                    <td className="px-6 py-4 text-sm text-neutral-600">{highlightText(job.location, searchQuery)}</td>
                     <td className="px-6 py-4 text-sm text-neutral-600">{job.type}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(job.status)}`}>
@@ -192,13 +223,13 @@ function HRJobPostingsPage() {
             </table>
           </div>
 
-          {jobPostings.length === 0 && (
+          {filteredPostings.length === 0 && (
             <div className="px-6 py-12 text-center">
               <svg className="w-16 h-16 mx-auto text-neutral-300 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
               </svg>
-              <p className="text-neutral-500">No job postings yet</p>
+              <p className="text-neutral-500">{searchQuery ? 'No job postings match your search' : 'No job postings yet'}</p>
             </div>
           )}
         </div>
@@ -346,7 +377,8 @@ function HRJobPostingsPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-neutral-300"
+                  className="px-6 py-2 text-white rounded-lg hover:opacity-80 transition-colors disabled:bg-neutral-300"
+                  style={{backgroundColor: '#000116'}}
                 >
                   {creating ? 'Creating...' : 'Create Job Posting'}
                 </button>

@@ -244,7 +244,7 @@ function EmployeeLeavesPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#031e3e] hover:bg-[#031e3e]/90 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-[#000116] hover:bg-[#000116]/90 text-white font-medium py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}
               </button>

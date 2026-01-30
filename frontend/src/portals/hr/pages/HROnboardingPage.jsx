@@ -102,11 +102,6 @@ function HROnboardingPage() {
   return (
     <div className="p-8">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-neutral-800">Onboarding Management</h1>
-        <p className="text-neutral-600 mt-1">Manage employee onboarding from offer acceptance to probation completion</p>
-      </div>
-
       {/* Overall Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div className="bg-white rounded-xl shadow-sm border border-neutral-100 p-6">

@@ -328,6 +328,32 @@ export const hrService = {
     }
   },
 
+  /**
+   * Get candidate profile by ID
+   * @param {string} candidateId - The candidate ID
+   * @returns {Promise<Object>} Candidate details
+   */
+  async getCandidateProfile(candidateId) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/candidate-users/${candidateId}`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch candidate profile')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
   // Onboarding Module Services
   /**
    * Get onboarding stats
@@ -530,6 +556,162 @@ export const hrService = {
       if (!response.ok) {
         const error = await response.json()
         throw new Error(error.detail || 'Failed to fetch employees')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Update application status
+   * @param {string} applicationId - Application ID
+   * @param {string} newStatus - New status (pending, shortlisted, interview_scheduled, selected, rejected)
+   * @returns {Promise<Object>} Updated application
+   */
+  async updateApplicationStatus(applicationId, newStatus) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/hr/applications/${applicationId}/status`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ status: newStatus })
+      })
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to update application status')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  // ============= EMPLOYEE ACTIVITY INTEGRATION =============
+  
+  /**
+   * Get all employee activities (leave requests, documents, onboarding updates, etc.)
+   * @param {number} skip - Number of records to skip
+   * @param {number} limit - Number of records to return
+   * @returns {Promise<Object>} Employee activities list
+   */
+  async getEmployeeActivities(skip = 0, limit = 50) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/employee-activities?skip=${skip}&limit=${limit}`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch employee activities')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Get pending employee leave requests (not yet approved/rejected)
+   * @returns {Promise<Object>} Pending leave requests
+   */
+  async getPendingEmployeeLeaveRequests() {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/employee-activities/leaves/pending`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch pending leave requests')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Get recent employee document uploads
+   * @param {number} limit - Number of recent records to return
+   * @returns {Promise<Object>} Recent document uploads
+   */
+  async getRecentEmployeeDocuments(limit = 10) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/employee-activities/documents?limit=${limit}`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch employee documents')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Get recent employee onboarding updates
+   * @param {number} limit - Number of recent records to return
+   * @returns {Promise<Object>} Recent onboarding updates
+   */
+  async getRecentOnboardingUpdates(limit = 10) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/employee-activities/onboarding?limit=${limit}`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch onboarding updates')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Get employee resignation requests
+   * @returns {Promise<Object>} Resignation requests
+   */
+  async getEmployeeResignations() {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/hr/employee-activities/resignations`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch resignations')
       }
 
       return await response.json()

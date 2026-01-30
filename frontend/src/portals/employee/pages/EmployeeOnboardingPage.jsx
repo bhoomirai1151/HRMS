@@ -94,12 +94,6 @@ function EmployeeOnboardingPage() {
 
   return (
     <div className="p-8">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-neutral-800">My Onboarding Journey</h1>
-        <p className="text-neutral-600 mt-1">Track your progress and complete onboarding tasks</p>
-      </div>
-
       {/* Current Stage Banner */}
       <div className={`bg-gradient-to-r from-${stageInfo.color}-50 to-${stageInfo.color}-100 rounded-xl border border-${stageInfo.color}-200 p-6 mb-6`}>
         <div className="flex items-center justify-between">

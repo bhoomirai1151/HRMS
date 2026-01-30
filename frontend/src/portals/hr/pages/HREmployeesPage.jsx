@@ -62,7 +62,7 @@ function HREmployeesPage() {
         {/* Add Employee Button */}
         <button 
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#031e3e] text-white rounded-lg font-medium hover:bg-[#031e3e]/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#000116] text-white rounded-lg font-medium hover:bg-[#000116]/90 transition-colors"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19"/>

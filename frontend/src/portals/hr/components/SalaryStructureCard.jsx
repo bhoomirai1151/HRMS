@@ -35,7 +35,7 @@ function SalaryStructureCard({ structure, onEdit }) {
           </div>
           <button
             onClick={() => onEdit(structure)}
-            className="p-2 text-[#031e3e] hover:bg-[#031e3e]/10 rounded-lg transition-colors"
+            className="p-2 text-[#000116] hover:bg-[#000116]/10 rounded-lg transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -128,10 +128,10 @@ function SalaryStructureCard({ structure, onEdit }) {
         </div>
 
         {/* Net Salary */}
-        <div className="pt-4 border-t-2 border-[#031e3e]/20">
+        <div className="pt-4 border-t-2 border-[#000116]/20">
           <div className="flex justify-between items-center">
             <span className="text-base font-bold text-neutral-800">Net Salary</span>
-            <span className="text-xl font-bold text-[#031e3e]">{formatCurrency(structure.net_salary)}</span>
+            <span className="text-xl font-bold text-[#000116]">{formatCurrency(structure.net_salary)}</span>
           </div>
         </div>
       </div>

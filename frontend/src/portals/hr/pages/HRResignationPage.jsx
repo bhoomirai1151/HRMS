@@ -153,7 +153,6 @@ const EmployeeResignationPage = () => {
             <div className="flex items-center gap-3">
               <LogOut size={32} />
               <div>
-                <h1 className="text-3xl font-bold">Resignation Submission</h1>
                 <p className="text-red-100">Formally notify your exit from the organization</p>
               </div>
             </div>

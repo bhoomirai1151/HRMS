@@ -138,7 +138,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-[#031e3e] hover:bg-[#031e3e]/90 text-white font-medium 
+          className="w-full bg-[#000116] hover:bg-[#000116]/90 text-white font-medium 
                      py-3 px-4 rounded-md transition-colors duration-200
                      focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2
                      disabled:bg-neutral-400 disabled:cursor-not-allowed"

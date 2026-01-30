@@ -24,10 +24,6 @@ async def create_goal(
 ):
     """Create a new goal (HR or employee for self-goals)"""
     try:
-        print(f"=== CREATE GOAL DEBUG ===")
-        print(f"Data received: {data.dict()}")
-        print(f"Current user: {current_user}")
-        
         user_id = str(current_user.get("_id", ""))
         
         # HR can create goals for anyone
@@ -69,11 +65,6 @@ async def get_all_goals(
     current_user: dict = Depends(get_current_user)
 ):
     """Get all goals (HR only)"""
-    print(f"=== GET ALL GOALS DEBUG ===")
-    print(f"Status param: {status}")
-    print(f"Priority param: {priority}")
-    print(f"Current user: {current_user}")
-    
     try:
         if current_user.get("role") != "hr":
             raise HTTPException(
@@ -113,10 +104,6 @@ async def get_employee_goals(
     current_user: dict = Depends(get_current_user)
 ):
     """Get goals for an employee"""
-    print(f"=== GET EMPLOYEE GOALS DEBUG ===")
-    print(f"Employee ID: {employee_id}")
-    print(f"Current user: {current_user}")
-    
     try:
         user_id = str(current_user.get("_id", ""))
         
@@ -127,7 +114,6 @@ async def get_employee_goals(
             )
         
         goals = await service.get_employee_goals(employee_id, limit)
-        print(f"Retrieved {len(goals)} goals for employee {employee_id}")
         return goals
     except HTTPException:
         raise

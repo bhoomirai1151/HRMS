@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import StatCard from '../components/StatCard'
 import LeaveRequestTable from '../components/LeaveRequestTable'
+import EmployeeActivityFeed from '../components/EmployeeActivityFeed'
 import { hrService } from '../../../services/hrService'
 
 function HRDashboardPage() {
@@ -96,20 +97,44 @@ function HRDashboardPage() {
 
   return (
     <div className="p-8">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {stats.map((stat) => (
-              <StatCard
-                key={stat.id}
-                title={stat.title}
-                value={stat.value}
-                iconType={stat.iconType}
-                iconColor={stat.iconColor}
-                iconBg={stat.iconBg}
-              />
-            ))}
-          </div>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {stats.map((stat) => (
+          <StatCard
+            key={stat.id}
+            title={stat.title}
+            value={stat.value}
+            iconType={stat.iconType}
+            iconColor={stat.iconColor}
+            iconBg={stat.iconBg}
+          />
+        ))}
+      </div>
 
-      <LeaveRequestTable />
+      {/* Two Column Layout: Leave Requests + Employee Activities */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        {/* Leave Requests Table - Takes 2 columns on large screens */}
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-neutral-100">
+          <div className="p-6 border-b border-neutral-100">
+            <h2 className="text-xl font-bold text-neutral-800">Recent Leave Requests</h2>
+            <p className="text-sm text-neutral-600 mt-1">Pending leave requests awaiting approval</p>
+          </div>
+          <div className="p-6">
+            <LeaveRequestTable />
+          </div>
+        </div>
+
+        {/* Employee Activity Feed - Takes 1 column */}
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-100">
+          <div className="p-6 border-b border-neutral-100">
+            <h2 className="text-xl font-bold text-neutral-800">Employee Activities</h2>
+            <p className="text-sm text-neutral-600 mt-1">Recent employee actions</p>
+          </div>
+          <div className="p-6 max-h-96 overflow-y-auto">
+            <EmployeeActivityFeed />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
