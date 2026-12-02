@@ -84,9 +84,10 @@ function CandidateJobsPage() {
   }
 
   return (
-    <div className="bg-neutral-50">
-      {/* Hero Section */}
-      <section className="bg-white border-b border-neutral-200">
+    <div className="bg-neutral-50 p-1">
+      {/* Single Card Container */}
+      <div className="bg-white rounded-lg shadow-lg">
+        {/* Hero Section */}
         <div className="max-w-7xl mx-auto px-6 py-16 text-center">
           <h1 className="text-4xl font-bold text-neutral-900 mb-4">
             Build the future of work with us
@@ -95,11 +96,9 @@ function CandidateJobsPage() {
             We are looking for passionate individuals who want to make a difference. Explore our open roles and find your place at Bhoomi's HRMS.
           </p>
         </div>
-      </section>
 
-      {/* Search and Filters */}
-      <section className="bg-white border-b border-neutral-200 py-8">
-        <div className="max-w-7xl mx-auto px-6">
+        {/* Search and Filters */}
+        <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="flex gap-4 flex-wrap">
             {/* Search Input */}
             <div className="flex-1 min-w-[300px] relative">
@@ -149,11 +148,9 @@ function CandidateJobsPage() {
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Job Listings */}
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-6">
+        {/* Job Listings */}
+        <div className="max-w-7xl mx-auto px-6 pb-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredJobs.map((job) => (
               <div
@@ -209,7 +206,8 @@ function CandidateJobsPage() {
                       e.stopPropagation()
                       onNavigate('apply', job.id)
                     }}
-                    className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-sm font-medium hover:bg-neutral-800 transition-colors duration-200"
+                    className="px-4 py-2 text-white rounded-lg text-sm font-medium transition-colors duration-200"
+                    style={{backgroundColor: '#000116', ':hover': {backgroundColor: '#001133'}}}
                   >
                     Apply Now
                   </button>
@@ -230,7 +228,7 @@ function CandidateJobsPage() {
             </div>
           )}
         </div>
-      </section>
+      </div>
     </div>
   )
 }

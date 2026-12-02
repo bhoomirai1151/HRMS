@@ -506,26 +506,62 @@ async def get_leave_requests(
         # Get total count
         total = await leave_requests_collection.count_documents(query)
         
-        # Get leave requests
-        cursor = leave_requests_collection.find(query).skip(skip).limit(limit).sort("created_at", -1)
-        leave_requests = await cursor.to_list(length=limit)
+        # Get leave requests with employee information
+        pipeline = [
+            {"$match": query},
+            {
+                "$lookup": {
+                    "from": "users",
+                    "localField": "employee_id", 
+                    "foreignField": "_id",
+                    "as": "employee_info"
+                }
+            },
+            {"$unwind": {"path": "$employee_info", "preserveNullAndEmptyArrays": True}},
+            {"$sort": {"submitted_at": -1}},
+            {"$skip": skip},
+            {"$limit": limit}
+        ]
+        
+        cursor = leave_requests_collection.aggregate(pipeline)
+        leave_requests = await cursor.to_list(length=None)
         
         # Format response
-        formatted_requests = [
-            {
+        formatted_requests = []
+        for req in leave_requests:
+            # Calculate days between start and end date
+            start_date = req["start_date"]
+            end_date = req["end_date"]
+            if hasattr(start_date, 'date'):
+                start_date = start_date.date()
+            if hasattr(end_date, 'date'):
+                end_date = end_date.date()
+            
+            from datetime import datetime
+            if isinstance(start_date, str):
+                start_date = datetime.fromisoformat(start_date.replace('Z', '+00:00')).date()
+            if isinstance(end_date, str):
+                end_date = datetime.fromisoformat(end_date.replace('Z', '+00:00')).date()
+                
+            days = (end_date - start_date).days + 1
+            
+            formatted_requests.append({
                 "_id": str(req["_id"]),
                 "employee_id": str(req["employee_id"]),
-                "employee": req.get("employee", {}),
+                "employee": {
+                    "full_name": req.get("employee_info", {}).get("full_name", "Unknown Employee"),
+                    "email": req.get("employee_info", {}).get("email", ""),
+                    "department": req.get("employee_info", {}).get("department", "N/A"),
+                    "employee_id": req.get("employee_info", {}).get("employee_id", "")
+                } if req.get("employee_info") else {"full_name": "Unknown Employee", "email": "", "department": "N/A", "employee_id": ""},
                 "leave_type": req["leave_type"],
                 "start_date": req["start_date"].isoformat() if hasattr(req["start_date"], 'isoformat') else str(req["start_date"]),
                 "end_date": req["end_date"].isoformat() if hasattr(req["end_date"], 'isoformat') else str(req["end_date"]),
-                "days": req.get("days", 1),
+                "days": days,
                 "reason": req.get("reason", ""),
                 "status": req["status"],
-                "created_at": req.get("created_at").isoformat() if hasattr(req.get("created_at"), 'isoformat') else str(req.get("created_at", ""))
-            }
-            for req in leave_requests
-        ]
+                "created_at": req.get("submitted_at").isoformat() if hasattr(req.get("submitted_at"), 'isoformat') else str(req.get("submitted_at", ""))
+            })
         
         return success_response(
             message="Leave requests retrieved successfully",

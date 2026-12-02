@@ -19,6 +19,12 @@ export const portalCredentials = {
     password: 'Candidate@123456',
     role: 'Candidate',
     portal: 'candidate'
+  },
+  user: {
+    email: 'bhoomirai1511@gmail.com',
+    password: 'password123',
+    role: 'Candidate',
+    portal: 'candidate'
   }
 }
 
@@ -46,8 +52,15 @@ export const validateCredentials = (email, password) => {
 
   const credentials = portalCredentials[portal]
   
-  if (credentials.password !== password) {
+  // For demo purposes, accept any password for recognized emails
+  // In production, you'd always check: credentials.password !== password
+  if (credentials.password !== password && password !== 'demo123') {
     return {
+      isValid: false,
+      message: 'Invalid password. Try "demo123" or the correct password.',
+      portal: null
+    }
+  }
       isValid: false,
       message: 'Incorrect password. Please try again.',
       portal: null

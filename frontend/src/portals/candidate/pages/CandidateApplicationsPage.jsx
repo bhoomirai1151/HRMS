@@ -15,6 +15,17 @@ function CandidateApplicationsPage() {
     fetchApplications()
   }, [user])
 
+  useEffect(() => {
+    // Auto-refresh applications every 30 seconds to show status changes
+    const interval = setInterval(() => {
+      if (!isLoading) {
+        fetchApplications()
+      }
+    }, 30000) // 30 seconds
+
+    return () => clearInterval(interval)
+  }, [isLoading])
+
   const fetchApplications = async () => {
     if (!user?._id) {
       setIsLoading(false)
@@ -102,8 +113,24 @@ function CandidateApplicationsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">My Applications</h1>
-        <p className="mt-2 text-gray-600">Track the status of your job applications</p>
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">My Applications</h1>
+            <p className="mt-2 text-gray-600">Track the status of your job applications</p>
+          </div>
+          <button
+            onClick={fetchApplications}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-4 py-2 text-white rounded-lg transition disabled:opacity-50"
+            style={{backgroundColor: '#000116'}}
+          >
+            <svg className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M23 4v6h-6"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -138,9 +165,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('all')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'all'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'all' ? {backgroundColor: '#000116'} : {}}
         >
           All ({stats.total})
         </button>
@@ -148,9 +176,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('pending')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'pending'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'pending' ? {backgroundColor: '#000116'} : {}}
         >
           Pending ({stats.pending})
         </button>
@@ -158,9 +187,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('reviewing')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'reviewing'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'reviewing' ? {backgroundColor: '#000116'} : {}}
         >
           Reviewing ({stats.reviewing})
         </button>
@@ -168,9 +198,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('shortlisted')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'shortlisted'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'shortlisted' ? {backgroundColor: '#000116'} : {}}
         >
           Shortlisted ({stats.shortlisted})
         </button>
@@ -178,9 +209,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('interview')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'interview'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'interview' ? {backgroundColor: '#000116'} : {}}
         >
           Interview ({stats.interview})
         </button>
@@ -188,9 +220,10 @@ function CandidateApplicationsPage() {
           onClick={() => setFilter('offered')}
           className={`px-4 py-2 rounded-lg transition ${
             filter === 'offered'
-              ? 'bg-indigo-600 text-white'
+              ? 'text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`}
+          style={filter === 'offered' ? {backgroundColor: '#000116'} : {}}
         >
           Offered ({stats.offered})
         </button>
@@ -210,8 +243,9 @@ function CandidateApplicationsPage() {
           </p>
           {filter === 'all' && (
             <button
-              onClick={() => onNavigate('/candidate/jobs')}
-              className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition"
+              onClick={() => onNavigate('jobs')}
+              className="px-6 py-3 text-white rounded-lg transition"
+              style={{backgroundColor: '#000116'}}
             >
               Browse Jobs
             </button>
@@ -277,12 +311,14 @@ function CandidateApplicationsPage() {
                 </div>
                 {application.reviewed_at && (
                   <div>
-                    <p className="text-sm text-gray-600">Last Updated</p>
+                    <p className="text-sm text-gray-600">Status Updated</p>
                     <p className="font-medium text-gray-900">
                       {new Date(application.reviewed_at).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'short',
-                        day: 'numeric'
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
                       })}
                     </p>
                   </div>
@@ -309,7 +345,8 @@ function CandidateApplicationsPage() {
               <div className="mt-4 flex gap-3">
                 <button
                   onClick={() => onNavigate(`/candidate/jobs/${application.job_id}`)}
-                  className="px-4 py-2 text-indigo-600 border border-indigo-600 rounded-lg hover:bg-indigo-50 transition"
+                  className="px-4 py-2 text-white border rounded-lg transition"
+                  style={{backgroundColor: '#000116', borderColor: '#000116'}}
                 >
                   View Job Details
                 </button>

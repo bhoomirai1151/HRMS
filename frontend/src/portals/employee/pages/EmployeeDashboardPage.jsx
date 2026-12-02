@@ -13,6 +13,16 @@ function EmployeeDashboardPage() {
   const [leaveRequests, setLeaveRequests] = useState([])
   const [attendance, setAttendance] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [currentTime, setCurrentTime] = useState(new Date())
+
+  // Update time every second
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 1000)
+
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -116,12 +126,27 @@ function EmployeeDashboardPage() {
 
   const leaveBalances = calculateLeaveBalances()
 
+  // Get time-based greeting
+  const getTimeBasedGreeting = () => {
+    const hour = currentTime.getHours()
+    
+    if (hour >= 5 && hour < 12) {
+      return 'Good Morning'
+    } else if (hour >= 12 && hour < 17) {
+      return 'Good Afternoon'
+    } else if (hour >= 17 && hour < 21) {
+      return 'Good Evening'
+    } else {
+      return 'Good Night'
+    }
+  }
+
 
   return (
     <div className="p-8">
       {/* Greeting Section */}
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold text-neutral-800 mb-2">Good Morning, {user?.full_name || 'Employee'}</h2>
+        <h2 className="text-2xl font-semibold text-neutral-800 mb-2">{getTimeBasedGreeting()}, {user?.full_name || 'Employee'}</h2>
         <p className="text-neutral-500">Here's what's happening with you today.</p>
       </div>
 

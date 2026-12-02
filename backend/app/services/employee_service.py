@@ -72,13 +72,19 @@ class EmployeeService:
         
         if attendance_data.check_in:
             try:
-                check_in = datetime.fromisoformat(attendance_data.check_in.replace('Z', '+00:00'))
+                # Parse UTC timestamp and convert to local timezone
+                check_in_utc = datetime.fromisoformat(attendance_data.check_in.replace('Z', '+00:00'))
+                # Convert to local timezone and store as naive datetime
+                check_in = check_in_utc.astimezone().replace(tzinfo=None)
             except Exception as e:
                 check_in = attendance_data.check_in
         
         if attendance_data.check_out:
             try:
-                check_out = datetime.fromisoformat(attendance_data.check_out.replace('Z', '+00:00'))
+                # Parse UTC timestamp and convert to local timezone
+                check_out_utc = datetime.fromisoformat(attendance_data.check_out.replace('Z', '+00:00'))
+                # Convert to local timezone and store as naive datetime
+                check_out = check_out_utc.astimezone().replace(tzinfo=None)
             except Exception as e:
                 check_out = attendance_data.check_out
         

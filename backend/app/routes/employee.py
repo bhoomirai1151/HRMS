@@ -192,17 +192,42 @@ async def get_attendance(
             limit
         )
         
-        attendance_list = [
-            AttendanceResponse(
+        attendance_list = []
+        for record in records:
+            # Format check_in and check_out for response
+            check_in_formatted = None
+            check_out_formatted = None
+            
+            if record.get("check_in"):
+                try:
+                    if hasattr(record["check_in"], 'isoformat'):
+                        check_in_formatted = record["check_in"].isoformat()
+                    else:
+                        check_in_formatted = str(record["check_in"])
+                except:
+                    check_in_formatted = record.get("check_in")
+            
+            if record.get("check_out"):
+                try:
+                    if hasattr(record["check_out"], 'isoformat'):
+                        check_out_formatted = record["check_out"].isoformat()
+                    else:
+                        check_out_formatted = str(record["check_out"])
+                except:
+                    check_out_formatted = record.get("check_out")
+            
+            attendance_response = AttendanceResponse(
                 _id=str(record["_id"]),
                 employee_id=str(record["employee_id"]),
-                date=record["date"],
+                date=str(record.get("date", "")),
                 status=record["status"],
                 notes=record.get("notes"),
+                check_in=check_in_formatted,
+                check_out=check_out_formatted,
                 recorded_at=record.get("recorded_at")
-            ).model_dump(by_alias=True)
-            for record in records
-        ]
+            )
+            
+            attendance_list.append(attendance_response.model_dump(by_alias=True))
         
         return success_response(
             message="Attendance records retrieved successfully",
@@ -213,10 +238,13 @@ async def get_attendance(
                 "limit": limit
             }
         )
-    except Exception:
+    except Exception as e:
+        import traceback
+        logger.error(f"Failed to retrieve attendance records: {str(e)}")
+        logger.error(f"Traceback: {traceback.format_exc()}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve attendance records"
+            detail=f"Failed to retrieve attendance records: {str(e)}"
         )
 
 

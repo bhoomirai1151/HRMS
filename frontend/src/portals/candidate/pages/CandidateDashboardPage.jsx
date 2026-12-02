@@ -96,15 +96,15 @@ function CandidateDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-[#000116] to-[#042e5e] rounded-lg p-6 text-white" style={{ boxShadow: '0 8px 20px -5px rgba(3, 30, 62, 0.12)' }}>
-        <h1 className="text-2xl font-bold mb-2">Welcome back, {user?.full_name || 'Candidate'}! 👋</h1>
-        <p className="text-white/80">Track your job applications and explore new opportunities</p>
+      <div className="bg-white rounded-lg p-6 border border-neutral-200 shadow-lg">
+        <h1 className="text-2xl font-bold mb-2 text-neutral-800">Welcome back, {user?.full_name || 'Candidate'}! 👋</h1>
+        <p className="text-neutral-600">Track your job applications and explore new opportunities</p>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Applications */}
-        <div className="bg-white rounded-lg p-5 border border-neutral-200 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-lg p-5 border border-neutral-200 shadow-md hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600 font-medium">Total Applications</p>
@@ -119,7 +119,7 @@ function CandidateDashboardPage() {
         </div>
 
         {/* Active/Under Review */}
-        <div className="bg-white rounded-lg p-5 border border-neutral-200 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-lg p-5 border border-neutral-200 shadow-md hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600 font-medium">Under Review</p>
@@ -134,7 +134,7 @@ function CandidateDashboardPage() {
         </div>
 
         {/* Shortlisted */}
-        <div className="bg-white rounded-lg p-5 border border-neutral-200 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-lg p-5 border border-neutral-200 shadow-md hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600 font-medium">Shortlisted</p>
@@ -149,7 +149,7 @@ function CandidateDashboardPage() {
         </div>
 
         {/* Interviews */}
-        <div className="bg-white rounded-lg p-5 border border-neutral-200 hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-lg p-5 border border-neutral-200 shadow-md hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-neutral-600 font-medium">Interviews</p>
@@ -166,7 +166,7 @@ function CandidateDashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Applications */}
-        <div className="lg:col-span-2 bg-white rounded-lg border border-neutral-200">
+        <div className="lg:col-span-2 bg-white rounded-lg border border-neutral-200 shadow-md">
           <div className="p-5 border-b border-neutral-200">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-neutral-800">Recent Applications</h2>
@@ -233,7 +233,7 @@ function CandidateDashboardPage() {
         {/* Quick Actions & Interviews */}
         <div className="space-y-6">
           {/* Quick Actions */}
-          <div className="bg-white rounded-lg border border-neutral-200">
+          <div className="bg-white rounded-lg border border-neutral-200 shadow-md">
             <div className="p-5 border-b border-neutral-200">
               <h2 className="text-lg font-semibold text-neutral-800">Quick Actions</h2>
             </div>
@@ -256,7 +256,7 @@ function CandidateDashboardPage() {
 
               <button
                 onClick={() => onNavigate('profile')}
-                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors"
+                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors shadow-sm hover:shadow-md"
               >
                 <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center">
                   <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -271,7 +271,7 @@ function CandidateDashboardPage() {
 
               <button
                 onClick={() => onNavigate('applications')}
-                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors"
+                className="w-full flex items-center gap-3 p-4 border border-neutral-200 rounded-lg hover:border-[#000116] hover:bg-neutral-50 transition-colors shadow-sm hover:shadow-md"
               >
                 <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center">
                   <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -288,13 +288,13 @@ function CandidateDashboardPage() {
 
           {/* Upcoming Interviews */}
           {interviews > 0 && (
-            <div className="bg-white rounded-lg border border-neutral-200">
+            <div className="bg-white rounded-lg border border-neutral-200 shadow-md">
               <div className="p-5 border-b border-neutral-200">
                 <h2 className="text-lg font-semibold text-neutral-800">Upcoming Interviews</h2>
               </div>
               <div className="p-5 space-y-3">
                 {applications.filter(app => app.status === 'interview').slice(0, 2).map(app => (
-                  <div key={app._id} className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                  <div key={app._id} className="p-4 bg-purple-50 rounded-lg border border-purple-200 shadow-sm">
                     <h3 className="font-semibold text-neutral-800 mb-2">{app.job?.title || 'Job Position'}</h3>
                     <p className="text-sm text-neutral-600 mb-3">{app.job?.department || 'Department'}</p>
                     <div className="flex items-center gap-2 text-xs text-neutral-600">

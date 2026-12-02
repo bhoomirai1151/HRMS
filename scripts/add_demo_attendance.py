@@ -29,7 +29,7 @@ attendance_collection = db['attendance']
 attendance_records = []
 
 for days_ago in range(30):
-    date = datetime.utcnow() - timedelta(days=days_ago)
+    date = datetime.now() - timedelta(days=days_ago)  # Use local time instead of UTC
     
     # Most days present, some late, few half-days
     if days_ago % 10 < 7:

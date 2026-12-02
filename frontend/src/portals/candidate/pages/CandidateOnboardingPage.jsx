@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { FileText, CheckCircle, AlertCircle, Upload, DollarSign, Calendar, ClipboardCheck } from 'lucide-react';
 import DocumentUploadComponent from '../components/DocumentUploadComponent';
 import BankDetailsForm from '../components/BankDetailsForm';
-import { API_BASE_URL, getAuthHeaders } from '../../../config/api';
+import { useAuth } from '../../../shared/hooks/useAuth';
+import { candidateService } from '../../../services/candidateService';
 
 const CandidateOnboardingPage = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('documents');
   const [loading, setLoading] = useState(false);
   const [documents, setDocuments] = useState([]);
@@ -13,84 +15,73 @@ const CandidateOnboardingPage = () => {
   const [joiningSummary, setJoiningSummary] = useState(null);
   const [onboardingStatus, setOnboardingStatus] = useState('not_started');
   const [offerAcceptance, setOfferAcceptance] = useState(null);
-  const candidateId = localStorage.getItem('candidate_id') || 'TEST_CANDIDATE_001';
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchOnboardingSummary();
-  }, []);
+    if (user?._id) {
+      fetchOnboardingSummary();
+    }
+  }, [user]);
 
   const fetchOnboardingSummary = async () => {
+    if (!user?._id) {
+      setError('User not found. Please login again.');
+      return;
+    }
+
     setLoading(true);
+    setError(null);
+    
     try {
-      const url = `${API_BASE_URL}/api/candidate/onboarding/summary?candidate_id=${candidateId}`;
+      const response = await candidateService.getOnboardingData(user._id);
       
-      const response = await fetch(url, {
-        headers: getAuthHeaders()
-      });
-      
-      if (!response.ok) {
-        console.error(`API returned status ${response.status}`);
-        const errorText = await response.text();
-        console.error('Error response body:', errorText);
-        return;
-      }
-      
-      const text = await response.text();
-      
-      if (!text) {
-        console.error('API returned empty response');
-        return;
-      }
-      
-      const data = JSON.parse(text);
-      
-      if (data.success) {
-        setDocuments(data.data.documents || []);
-        setPolicies(data.data.policies || []);
-        setBankDetails(data.data.bank_details);
-        setJoiningSummary(data.data.joining_instructions);
-        setOfferAcceptance(data.data.offer_acceptance);
-        setOnboardingStatus(data.data.onboarding_status);
+      if (response.success) {
+        setDocuments(response.data.documents || []);
+        setPolicies(response.data.policies || []);
+        setBankDetails(response.data.bank_details);
+        setJoiningSummary(response.data.joining_instructions);
+        setOfferAcceptance(response.data.offer_acceptance);
+        setOnboardingStatus(response.data.onboarding_status || 'not_started');
+      } else {
+        setError(response.message || 'Failed to load onboarding data');
       }
     } catch (error) {
       console.error('Error fetching onboarding:', error);
+      setError('Failed to load onboarding data. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handlePolicyAcknowledge = async (policyType) => {
+    if (!user?._id) return;
+    
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/candidate/onboarding/policy/acknowledge?candidate_id=${candidateId}&policy_type=${policyType}&acknowledged=true`,
-        {
-          method: 'POST',
-          headers: getAuthHeaders()
-        }
-      );
-      const data = await response.json();
-      if (data.success) {
+      const response = await candidateService.acknowledgePolicyPolicy(user._id, policyType);
+      if (response.success) {
         fetchOnboardingSummary();
+      } else {
+        setError(response.message || 'Failed to acknowledge policy');
       }
     } catch (error) {
       console.error('Error acknowledging policy:', error);
+      setError('Failed to acknowledge policy. Please try again.');
     }
   };
 
   const handleJoiningAcknowledge = async () => {
+    if (!user?._id) return;
+    
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/candidate/joining/acknowledge?candidate_id=${candidateId}&acknowledged=true`,
-        {
-          method: 'POST',
-          headers: getAuthHeaders()
-        }
-      );
-      const data = await response.json();
-      if (data.success) {
+      const response = await candidateService.acknowledgeJoining(user._id);
+      if (response.success) {
         fetchOnboardingSummary();
+      } else {
+        setError(response.message || 'Failed to acknowledge joining instructions');
       }
     } catch (error) {
       console.error('Error acknowledging joining:', error);
+      setError('Failed to acknowledge joining instructions. Please try again.');
     }
   };
 
@@ -188,7 +179,8 @@ const CandidateOnboardingPage = () => {
                   ) : (
                     <button
                       onClick={() => handlePolicyAcknowledge(policy.policy_type)}
-                      className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition"
+                      className="px-4 py-2 text-white text-sm rounded transition"
+                      style={{backgroundColor: '#000116'}}
                     >
                       Acknowledge
                     </button>
@@ -360,11 +352,22 @@ const CandidateOnboardingPage = () => {
   ];
 
   if (loading) {
-    return <div className="p-8 text-center">Loading onboarding information...</div>;
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{borderColor: '#000116'}}></div>
+      </div>
+    );
   }
 
   return (
     <div className="p-8">
+      {/* Error Display */}
+      {error && (
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 text-red-800 rounded-lg">
+          {error}
+        </div>
+      )}
+      
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">Onboarding Checklist</h1>
@@ -375,12 +378,12 @@ const CandidateOnboardingPage = () => {
       <div className="mb-8 bg-white rounded-lg shadow-sm p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-gray-800">Overall Progress</h3>
-          <span className="text-lg font-bold text-blue-600">{Math.round(progressPercent)}%</span>
+          <span className="text-lg font-bold" style={{color: '#000116'}}>{Math.round(progressPercent)}%</span>
         </div>
         <div className="w-full bg-gray-200 rounded-full h-3">
           <div
-            className="bg-blue-600 h-3 rounded-full transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
+            className="h-3 rounded-full transition-all duration-300"
+            style={{backgroundColor: '#000116', width: `${progressPercent}%`}}
           />
         </div>
         <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -415,9 +418,10 @@ const CandidateOnboardingPage = () => {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-6 py-4 font-medium whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? 'text-blue-600 border-b-2 border-blue-600'
+                  ? 'border-b-2'
                   : 'text-gray-600 hover:text-gray-800'
               }`}
+              style={activeTab === tab.id ? {color: '#000116', borderColor: '#000116'} : {}}
             >
               <tab.icon className="w-4 h-4" />
               {tab.label}

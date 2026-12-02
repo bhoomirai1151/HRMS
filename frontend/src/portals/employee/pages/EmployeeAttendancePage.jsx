@@ -70,6 +70,21 @@ function EmployeeAttendancePage() {
     })
   }
 
+  // Get time-based greeting
+  const getTimeBasedGreeting = () => {
+    const hour = currentTime.getHours()
+    
+    if (hour >= 5 && hour < 12) {
+      return 'Good Morning'
+    } else if (hour >= 12 && hour < 17) {
+      return 'Good Afternoon'
+    } else if (hour >= 17 && hour < 21) {
+      return 'Good Evening'
+    } else {
+      return 'Good Night'
+    }
+  }
+
   const handleCheckIn = async () => {
     if (isCheckingIn) return
     
@@ -293,7 +308,7 @@ function EmployeeAttendancePage() {
         <div className="flex items-center justify-between">
           {/* Left: Time Display */}
           <div>
-            <h2 className="text-2xl font-semibold text-neutral-800 mb-2">Good Morning, {user?.full_name || 'Employee'}!</h2>
+            <h2 className="text-2xl font-semibold text-neutral-800 mb-2">{getTimeBasedGreeting()}, {user?.full_name || 'Employee'}!</h2>
             <p className="text-sm text-neutral-400 mb-6">{formatDate(currentTime)}</p>
             <div className="text-5xl font-bold text-neutral-800 tracking-tight">
               {formatTime(currentTime)}

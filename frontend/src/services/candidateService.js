@@ -1,6 +1,6 @@
 // Candidate Portal API service
 
-const API_BASE_URL = '/api'
+const API_BASE_URL = 'http://localhost:8000/api'
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('access_token')
@@ -91,21 +91,22 @@ export const candidateService = {
    */
   async getApplications(candidateId) {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}/candidate/applications?candidate_id=${candidateId}`,
-        {
-          method: 'GET',
-          headers: getAuthHeaders()
-        }
-      )
-
+      const url = `${API_BASE_URL}/candidate/applications?candidate_id=${candidateId}`;
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: getAuthHeaders()
+      })
+      
       if (!response.ok) {
         const error = await response.json()
         throw new Error(error.detail || 'Failed to fetch applications')
       }
 
-      return await response.json()
+      const result = await response.json();
+      return result;
     } catch (error) {
+      console.error('Error fetching applications:', error);
       throw error
     }
   },
@@ -182,6 +183,85 @@ export const candidateService = {
       if (!response.ok) {
         const error = await response.json()
         throw new Error(error.detail || 'Failed to update profile')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Get candidate onboarding data
+   * @param {string} candidateId - Candidate ID
+   * @returns {Promise<Object>} Onboarding data
+   */
+  async getOnboardingData(candidateId) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/candidate/onboarding/summary?candidate_id=${candidateId}`,
+        {
+          method: 'GET',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to fetch onboarding data')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Acknowledge policy
+   * @param {string} candidateId - Candidate ID
+   * @param {string} policyType - Policy type to acknowledge
+   * @returns {Promise<Object>} Acknowledgment confirmation
+   */
+  async acknowledgePolicyPolicy(candidateId, policyType) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/candidate/onboarding/policy/acknowledge?candidate_id=${candidateId}&policy_type=${policyType}&acknowledged=true`,
+        {
+          method: 'POST',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to acknowledge policy')
+      }
+
+      return await response.json()
+    } catch (error) {
+      throw error
+    }
+  },
+
+  /**
+   * Acknowledge joining instructions
+   * @param {string} candidateId - Candidate ID
+   * @returns {Promise<Object>} Acknowledgment confirmation
+   */
+  async acknowledgeJoining(candidateId) {
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/candidate/joining/acknowledge?candidate_id=${candidateId}&acknowledged=true`,
+        {
+          method: 'POST',
+          headers: getAuthHeaders()
+        }
+      )
+
+      if (!response.ok) {
+        const error = await response.json()
+        throw new Error(error.detail || 'Failed to acknowledge joining instructions')
       }
 
       return await response.json()

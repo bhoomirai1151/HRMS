@@ -41,29 +41,41 @@ function CandidateHeader() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
   
-  const getPageTitle = () => {
-    const path = location.pathname.split('/').pop()
-    const titles = {
-      'dashboard': 'Dashboard',
-      'jobs': 'Available Jobs',
-      'applications': 'My Applications',
-      'profile': 'My Profile'
-    }
-    return titles[path] || 'Candidate Portal'
+  // Map routes to page titles
+  const pageTitles = {
+    '/candidate/dashboard': 'Dashboard',
+    '/candidate/jobs': 'Available Jobs',
+    '/candidate/applications': 'My Applications', 
+    '/candidate/profile': 'My Profile',
+    '/candidate/onboarding': 'Onboarding Process'
   }
+
+  // Handle dynamic routes
+  const getDynamicPageTitle = () => {
+    const pathname = location.pathname
+    
+    if (pathname.startsWith('/candidate/jobs/') && !pathname.includes('/apply/')) {
+      return 'Job Details'
+    }
+    if (pathname.includes('/apply/')) {
+      return 'Job Application'
+    }
+    
+    return pageTitles[pathname] || 'Candidate Portal'
+  }
+
+  const currentPageTitle = getDynamicPageTitle()
   
   const handleProfileClick = () => {
     navigate('/candidate/profile')
     setShowProfileMenu(false)
   }
   
-  const pageTitle = getPageTitle()
-  
   return (
     <header className="bg-white border-b border-neutral-100 px-8 py-4">
       <div className="flex items-center justify-between">
         {/* Page Title */}
-        <h1 className="text-2xl font-semibold text-neutral-800">{pageTitle}</h1>
+        <h1 className="text-2xl font-semibold text-neutral-800">{currentPageTitle}</h1>
 
         {/* Right Section: Email Badge + User Profile */}
         <div className="flex items-center gap-4">
@@ -74,29 +86,42 @@ function CandidateHeader() {
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-3 hover:bg-neutral-50 rounded-lg px-3 py-2 transition"
+              className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center hover:shadow-md transition-shadow"
             >
-              <div className="text-right">
-                <p className="text-sm font-medium text-neutral-800">
-                  {profile?.full_name || user?.full_name || 'Candidate'}
-                </p>
-                <p className="text-xs text-neutral-500">{user?.email || ''}</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center">
-                <span className="text-white font-medium text-sm">
-                  {(profile?.full_name || user?.full_name || 'C')
-                    .split(' ')
-                    .map(n => n[0])
-                    .join('')
-                    .toUpperCase()
-                    .slice(0, 2)}
-                </span>
-              </div>
+              <span className="text-white font-medium text-sm">
+                {(profile?.full_name || user?.full_name || 'C')
+                  .split(' ')
+                  .map(n => n[0])
+                  .join('')
+                  .toUpperCase()
+                  .slice(0, 2)}
+              </span>
             </button>
 
             {/* Dropdown Menu */}
             {showProfileMenu && (
-              <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-lg border border-neutral-200 py-2 z-50">
+              <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-lg shadow-lg border border-neutral-200 py-2 z-50">
+                {/* User Info Section */}
+                <div className="px-4 py-3 border-b border-neutral-200">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center">
+                      <span className="text-white font-medium text-sm">
+                        {(profile?.full_name || user?.full_name || 'C')
+                          .split(' ')
+                          .map(n => n[0])
+                          .join('')
+                          .toUpperCase()
+                          .slice(0, 2)}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-neutral-800">
+                        {profile?.full_name || user?.full_name || 'Candidate'}
+                      </p>
+                      <p className="text-xs text-neutral-500">{user?.email || ''}</p>
+                    </div>
+                  </div>
+                </div>
                 <button
                   onClick={handleProfileClick}
                   className="w-full flex items-center gap-3 px-4 py-3 hover:bg-neutral-50 transition text-left"

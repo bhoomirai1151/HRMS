@@ -16,12 +16,12 @@ const HRCandidateOnboardingPage = () => {
   const fetchCandidates = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_BASE_URL}/api/candidates`, {
+      const response = await fetch(`${API_BASE_URL}/api/hr/candidates`, {
         headers: getAuthHeaders()
       });
       const data = await response.json();
       if (data.success) {
-        setCandidates(data.data || []);
+        setCandidates(data.data.candidates || []);
       }
     } catch (error) {
       console.error('Error fetching candidates:', error);
@@ -105,7 +105,7 @@ const HRCandidateOnboardingPage = () => {
             <tbody className="divide-y divide-gray-200">
               {candidates.map((candidate) => (
                 <tr key={candidate._id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 text-sm text-gray-800 font-medium">{candidate.full_name}</td>
+                  <td className="px-6 py-4 text-sm text-gray-800 font-medium">{candidate.name}</td>
                   <td className="px-6 py-4 text-sm text-gray-600">{candidate.email}</td>
                   <td className="px-6 py-4">
                     <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
@@ -140,7 +140,7 @@ const HRCandidateOnboardingPage = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-90vh overflow-y-auto">
             <div className="sticky top-0 bg-gray-100 p-6 flex justify-between items-center border-b">
-              <h2 className="text-2xl font-bold text-gray-800">{selectedCandidate.full_name}</h2>
+              <h2 className="text-2xl font-bold text-gray-800">{selectedCandidate.name}</h2>
               <button
                 onClick={() => setShowDetailModal(false)}
                 className="text-gray-500 hover:text-gray-700 text-2xl"

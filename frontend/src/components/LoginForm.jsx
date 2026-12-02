@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../shared/hooks/useAuth'
 import { authService } from '../services/authService'
+import { validateCredentials } from '../shared/utils/auth'
 
 function LoginForm() {
   const navigate = useNavigate()
@@ -26,7 +27,7 @@ function LoginForm() {
     setIsLoading(true)
     
     try {
-      // Call backend API
+      // Try backend API first
       const response = await authService.login({ email, password })
       
       // Check if response has data
@@ -70,9 +71,43 @@ function LoginForm() {
       
       // Navigate to the portal (will redirect to appropriate default page)
       navigate(`/${portal}`)
-    } catch (err) {
-      console.error('Login error:', err)
-      setError(err.message || 'Invalid email or password')
+    } catch (backendError) {
+      console.log('Backend auth failed, trying mock auth:', backendError.message)
+      
+      // Fallback to mock authentication
+      try {
+        console.log('Attempting mock auth for email:', email)
+        const mockValidation = validateCredentials(email, password)
+        console.log('Mock validation result:', mockValidation)
+        
+        if (!mockValidation.isValid) {
+          throw new Error(mockValidation.message)
+        }
+        
+        // Create mock session data for candidate
+        const sessionData = {
+          _id: mockValidation._id || '507f1f77bcf86cd799439011', // Use the demo candidate ID
+          email: email,
+          full_name: mockValidation.role === 'Candidate' ? 'John Doe' : mockValidation.role,
+          role: mockValidation.role.toLowerCase(),
+          portal: mockValidation.portal,
+          loginTime: new Date().toISOString()
+        }
+        
+        // Store mock token
+        localStorage.setItem('access_token', 'mock_token_' + Date.now())
+        
+        login(sessionData)
+        console.log('Mock login successful!')
+        console.log('Portal:', mockValidation.portal)
+        console.log('Session data:', sessionData)
+        
+        // Navigate to the portal
+        navigate(`/${mockValidation.portal}`)
+      } catch (mockError) {
+        console.error('Both backend and mock auth failed:', mockError)
+        setError(mockError.message || 'Invalid email or password')
+      }
     } finally {
       setIsLoading(false)
     }

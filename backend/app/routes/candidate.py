@@ -135,6 +135,53 @@ async def apply_for_job(
         )
 
 
+@router.get("/debug/applications", response_model=dict)
+async def debug_applications(
+    candidate_id: str = Query(None),
+    db = Depends(get_database)
+):
+    """Debug applications endpoint"""
+    try:
+        job_applications_collection = db["job_applications"]
+        
+        # Test different approaches
+        result = {}
+        
+        # Get all applications
+        all_apps = await job_applications_collection.find({}).to_list(None)
+        result["total_applications"] = len(all_apps)
+        result["sample_applications"] = []
+        
+        for app in all_apps[:3]:  # First 3 applications
+            result["sample_applications"].append({
+                "_id": str(app["_id"]),
+                "candidate_id": str(app["candidate_id"]),
+                "candidate_id_type": type(app["candidate_id"]).__name__,
+                "status": app.get("status")
+            })
+        
+        if candidate_id:
+            # Try different query approaches
+            result["candidate_id_provided"] = candidate_id
+            result["is_valid_objectid"] = ObjectId.is_valid(candidate_id)
+            
+            if ObjectId.is_valid(candidate_id):
+                oid = ObjectId(candidate_id)
+                result["objectid_str"] = str(oid)
+                
+                # Try exact match
+                count = await job_applications_collection.count_documents({"candidate_id": oid})
+                result["exact_match_count"] = count
+                
+                # Try string match
+                count_str = await job_applications_collection.count_documents({"candidate_id": candidate_id})
+                result["string_match_count"] = count_str
+        
+        return success_response("Debug info", result)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/applications", response_model=dict)
 async def get_applications(
     candidate_id: str = Query(None, description="Candidate ID (optional - returns all if not provided)"),
@@ -155,14 +202,24 @@ async def get_applications(
         # Build query
         query = {}
         if candidate_id:
+            if not ObjectId.is_valid(candidate_id):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid candidate ID format"
+                )
             query["candidate_id"] = ObjectId(candidate_id)
+            logger.info(f"Searching for applications with candidate_id: {candidate_id}")
+        
+        logger.info(f"Query: {query}")
         
         # Get total count
         total = await job_applications_collection.count_documents(query)
+        logger.info(f"Found {total} applications")
         
         # Get applications
         cursor = job_applications_collection.find(query).skip(skip).limit(limit).sort("applied_at", -1)
         applications = await cursor.to_list(length=None)
+        logger.info(f"Retrieved {len(applications)} applications")
         
         # Enrich with job details
         app_list = []
